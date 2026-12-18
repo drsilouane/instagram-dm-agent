@@ -1,0 +1,116 @@
+"""Talking to Instagram: verifying webhook signatures, reading events, sending replies."""
+
+import hashlib
+import hmac
+from dataclasses import dataclass
+
+import httpx
+
+MAX_TEXT_LEN = 1000  # Instagram's limit for one text message
+
+
+def verify_signature(app_secret: str, body: bytes, header: str | None) -> bool:
+    """Checks Meta's X-Hub-Signature-256 header so nobody can fake messages."""
+    if not app_secret or not header or not header.startswith("sha256="):
+        return False
+    expected = hmac.new(app_secret.encode(), body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, header.removeprefix("sha256="))
+
+
+@dataclass
+class IncomingMessage:
+    user_id: str  # the customer's Instagram-scoped id
+    mid: str
+    text: str
+    is_echo: bool  # True when the message was sent FROM our account (by the bot or a human)
+
+
+def _describe(message: dict, event: dict) -> str:
+    parts: list[str] = []
+    referral = message.get("referral") or event.get("referral")
+    if referral:
+        ad = referral.get("ad_id") or referral.get("ref") or ""
+        parts.append(f"[Conversation started from an Instagram ad{' ' + ad if ad else ''}]")
+    if message.get("reply_to", {}).get("story"):
+        parts.append("[Replying to one of our stories]")
+    for att in message.get("attachments") or []:
+        kind = att.get("type", "file")
+        labels = {
+            "image": "a photo",
+            "video": "a video",
+            "audio": "a voice note",
+            "story_mention": "a story that mentions us",
+            "share": "a shared post",
+            "ig_reel": "a reel",
+            "reel": "a reel",
+        }
+        parts.append(f"[The user sent {labels.get(kind, 'an attachment')}]")
+    if message.get("text"):
+        parts.append(message["text"])
+    return "\n".join(parts)
+
+
+def parse_events(payload: dict) -> list[IncomingMessage]:
+    """Extracts messages from a webhook payload, ignoring reads, reactions, deletions, etc."""
+    out: list[IncomingMessage] = []
+    if payload.get("object") != "instagram":
+        return out
+    for entry in payload.get("entry", []):
+        for event in entry.get("messaging", []):
+            message = event.get("message")
+            if not message or message.get("is_deleted") or message.get("is_unsupported"):
+                continue
+            is_echo = bool(message.get("is_echo"))
+            # For echoes the customer is the recipient; otherwise the sender.
+            user_id = event.get("recipient", {}).get("id") if is_echo else event.get("sender", {}).get("id")
+            text = _describe(message, event)
+            if user_id and message.get("mid") and text:
+                out.append(IncomingMessage(user_id, message["mid"], text, is_echo))
+    return out
+
+
+def split_text(text: str, limit: int = MAX_TEXT_LEN) -> list[str]:
+    """Splits a long reply on paragraph/sentence boundaries to fit Instagram's limit."""
+    text = text.strip()
+    chunks: list[str] = []
+    while len(text) > limit:
+        cut = max(text.rfind("\n", 0, limit), text.rfind(". ", 0, limit) + 1, text.rfind(" ", 0, limit))
+        if cut <= 0:
+            cut = limit
+        chunks.append(text[:cut].strip())
+        text = text[cut:].strip()
+    if text:
+        chunks.append(text)
+    return chunks
+
+
+class InstagramClient:
+    def __init__(self, access_token: str, account_id: str, host: str, version: str):
+        self._url = f"{host.rstrip('/')}/{version}/{account_id}/messages"
+        self._http = httpx.AsyncClient(
+            timeout=20, headers={"Authorization": f"Bearer {access_token}"}
+        )
+
+    async def send_text(self, user_id: str, text: str) -> list[str]:
+        """Sends a reply (split if needed). Returns the message ids Instagram gave back."""
+        mids: list[str] = []
+        for chunk in split_text(text):
+            resp = await self._http.post(
+                self._url, json={"recipient": {"id": user_id}, "message": {"text": chunk}}
+            )
+            resp.raise_for_status()
+            mid = resp.json().get("message_id")
+            if mid:
+                mids.append(mid)
+        return mids
+
+    async def typing(self, user_id: str) -> None:
+        try:
+            await self._http.post(
+                self._url, json={"recipient": {"id": user_id}, "sender_action": "typing_on"}
+            )
+        except httpx.HTTPError:
+            pass  # cosmetic only
+
+    async def aclose(self) -> None:
+        await self._http.aclose()

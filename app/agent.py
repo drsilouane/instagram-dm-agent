@@ -1,0 +1,144 @@
+"""Coordinates everything: stores messages, waits for bursts, asks Claude, replies, alerts the team."""
+
+import asyncio
+import logging
+import time
+
+import httpx
+
+from .brain import Brain, Decision
+from .instagram import IncomingMessage, InstagramClient, split_text
+from .store import Store
+
+log = logging.getLogger(__name__)
+
+REPLY_WINDOW_SECONDS = 24 * 3600  # Instagram only allows automated replies within 24h
+
+
+class Agent:
+    def __init__(
+        self,
+        store: Store,
+        brain: Brain,
+        instagram: InstagramClient,
+        *,
+        debounce_seconds: float,
+        human_pause_hours: float,
+        history_limit: int,
+        fallback_reply: str,
+        notify_webhook_url: str = "",
+    ):
+        self.store = store
+        self.brain = brain
+        self.instagram = instagram
+        self.debounce_seconds = debounce_seconds
+        self.human_pause_hours = human_pause_hours
+        self.history_limit = history_limit
+        self.fallback_reply = fallback_reply
+        self.notify_webhook_url = notify_webhook_url
+        self._workers: dict[str, asyncio.Task] = {}
+        # Texts the bot is sending right now, so their echoes are never mistaken for a human.
+        self._outgoing: set[tuple[str, str]] = set()
+        self._http = httpx.AsyncClient(timeout=10)
+
+    # ------------------------------------------------------------------ intake
+    def handle(self, msg: IncomingMessage) -> None:
+        """Called for every message in a webhook. Must return quickly."""
+        if msg.is_echo:
+            self._handle_echo(msg)
+            return
+        if not self.store.add_message(msg.user_id, "user", "user", msg.text, msg.mid):
+            return  # duplicate delivery
+        if self.store.is_paused(msg.user_id):
+            log.info("User %s is with a human; not replying", msg.user_id)
+            return
+        worker = self._workers.get(msg.user_id)
+        if worker is None or worker.done():
+            self._workers[msg.user_id] = asyncio.create_task(self._run(msg.user_id))
+
+    def _handle_echo(self, msg: IncomingMessage) -> None:
+        if self.store.is_bot_sent(msg.mid) or (msg.user_id, msg.text.strip()) in self._outgoing:
+            return
+        # Not sent by the bot, so a team member replied from the Instagram app: step back.
+        if self.store.add_message(msg.user_id, "assistant", "human", msg.text, msg.mid):
+            self.store.pause(msg.user_id, self.human_pause_hours)
+            log.info("Team member replied to %s; agent paused", msg.user_id)
+
+    # ------------------------------------------------------------------ worker
+    async def _run(self, user_id: str) -> None:
+        try:
+            await asyncio.sleep(self.debounce_seconds)
+            # Loop so messages that arrive while Claude is thinking are answered too.
+            for _ in range(5):
+                if self.store.is_paused(user_id):
+                    return
+                history = self.store.history(user_id, self.history_limit)
+                if not history or history[-1].role != "user":
+                    return
+                if time.time() - history[-1].created_at > REPLY_WINDOW_SECONDS:
+                    return
+                await self.instagram.typing(user_id)
+                decision = await self.brain.decide(history)
+                await self._act(user_id, decision, history[-1].text)
+        except Exception:
+            log.exception("Failed to answer %s", user_id)
+        finally:
+            self._workers.pop(user_id, None)
+
+    async def _act(self, user_id: str, decision: Decision | None, last_text: str) -> None:
+        if decision is None:
+            reply, handoff, reason = self.fallback_reply, True, "The AI could not answer this message."
+        else:
+            reply, handoff, reason = decision.reply.strip(), decision.handoff, decision.handoff_reason
+            if not reply:
+                reply = self.fallback_reply
+            lead = decision.lead
+            if self.store.upsert_lead(user_id, lead.name, lead.phone, lead.email, lead.interest):
+                await self.notify(
+                    "new_lead",
+                    user_id,
+                    f"New/updated lead: {lead.name or '?'} | {lead.phone or '-'} | "
+                    f"{lead.email or '-'} | interested in: {lead.interest or '-'}",
+                )
+
+        chunks = {(user_id, c) for c in split_text(reply)}
+        self._outgoing |= chunks
+        try:
+            mids = await self.instagram.send_text(user_id, reply)
+            for mid in mids:
+                self.store.mark_bot_sent(mid)
+        finally:
+            # Echoes can arrive a moment after the send returns; forget the texts a bit later.
+            asyncio.get_running_loop().call_later(60, self._outgoing.difference_update, chunks)
+        self.store.add_message(user_id, "assistant", "bot", reply, mids[0] if mids else None)
+
+        if handoff:
+            self.store.pause(user_id, self.human_pause_hours)
+            await self.notify(
+                "handoff",
+                user_id,
+                f"Needs a human: {reason or 'no reason given'}\nLast message: {last_text[:300]}",
+            )
+
+    # ------------------------------------------------------------------ alerts
+    async def notify(self, event: str, user_id: str, text: str) -> None:
+        log.info("[%s] %s: %s", event, user_id, text)
+        if not self.notify_webhook_url:
+            return
+        try:
+            # "text" makes it work with Slack incoming webhooks; the rest is for Make/Zapier.
+            await self._http.post(
+                self.notify_webhook_url,
+                json={"text": f"[Instagram agent] {text}", "event": event, "user_id": user_id},
+            )
+        except httpx.HTTPError:
+            log.exception("Could not send notification")
+
+    async def drain(self) -> None:
+        """Waits for in-flight replies (used on shutdown and in tests)."""
+        while self._workers:
+            await asyncio.gather(*list(self._workers.values()), return_exceptions=True)
+
+    async def aclose(self) -> None:
+        await self.drain()
+        await self._http.aclose()

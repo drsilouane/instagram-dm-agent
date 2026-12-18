@@ -1,0 +1,102 @@
+"""Web server: the URL Meta sends Instagram messages to, plus a few admin endpoints."""
+
+import json
+import logging
+from contextlib import asynccontextmanager
+
+import anthropic
+from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi.responses import PlainTextResponse
+
+from .agent import Agent
+from .brain import Brain
+from .config import Settings
+from .instagram import InstagramClient, parse_events, verify_signature
+from .store import Store
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+log = logging.getLogger("instagram-agent")
+
+
+def build_agent(settings: Settings) -> Agent:
+    return Agent(
+        store=Store(settings.database_path),
+        brain=Brain(
+            client=anthropic.AsyncAnthropic(),  # reads ANTHROPIC_API_KEY
+            model=settings.claude_model,
+            effort=settings.claude_effort,
+            academy_name=settings.academy_name,
+            knowledge_base=settings.knowledge_base(),
+        ),
+        instagram=InstagramClient(
+            settings.access_token, settings.ig_account_id, settings.graph_host, settings.graph_version
+        ),
+        debounce_seconds=settings.debounce_seconds,
+        human_pause_hours=settings.human_pause_hours,
+        history_limit=settings.history_limit,
+        fallback_reply=settings.fallback_reply,
+        notify_webhook_url=settings.notify_webhook_url,
+    )
+
+
+def create_app(settings: Settings | None = None, agent: Agent | None = None) -> FastAPI:
+    settings = settings or Settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        app.state.agent = agent or build_agent(settings)
+        yield
+        await app.state.agent.aclose()
+        await app.state.agent.instagram.aclose()
+
+    app = FastAPI(title="Instagram DM agent", lifespan=lifespan)
+
+    @app.get("/health")
+    async def health():
+        return {"ok": True}
+
+    # Meta calls this once when you register the webhook URL.
+    @app.get("/webhook", response_class=PlainTextResponse)
+    async def verify(
+        mode: str = Query("", alias="hub.mode"),
+        token: str = Query("", alias="hub.verify_token"),
+        challenge: str = Query("", alias="hub.challenge"),
+    ):
+        if mode == "subscribe" and settings.verify_token and token == settings.verify_token:
+            return challenge
+        raise HTTPException(status_code=403, detail="Verification failed")
+
+    # Meta calls this for every new message.
+    @app.post("/webhook")
+    async def receive(request: Request, x_hub_signature_256: str | None = Header(None)):
+        body = await request.body()
+        if not verify_signature(settings.app_secret, body, x_hub_signature_256):
+            raise HTTPException(status_code=401, detail="Bad signature")
+        try:
+            payload = json.loads(body)
+        except json.JSONDecodeError:
+            raise HTTPException(status_code=400, detail="Invalid JSON")
+        for msg in parse_events(payload):
+            request.app.state.agent.handle(msg)
+        return {"ok": True}  # answer fast; replies are sent in the background
+
+    def _check_admin(token: str | None) -> None:
+        if not settings.admin_token or token != f"Bearer {settings.admin_token}":
+            raise HTTPException(status_code=401, detail="Unauthorized")
+
+    @app.get("/admin/leads")
+    async def leads(request: Request, authorization: str | None = Header(None)):
+        _check_admin(authorization)
+        return request.app.state.agent.store.leads()
+
+    @app.post("/admin/resume/{user_id}")
+    async def resume(user_id: str, request: Request, authorization: str | None = Header(None)):
+        """Give a conversation back to the agent before the pause runs out."""
+        _check_admin(authorization)
+        request.app.state.agent.store.resume(user_id)
+        return {"ok": True}
+
+    return app
+
+
+app = create_app()

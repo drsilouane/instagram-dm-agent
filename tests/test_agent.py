@@ -1,0 +1,214 @@
+import asyncio
+import hashlib
+import hmac
+import json
+
+from fastapi.testclient import TestClient
+
+from app.agent import Agent
+from app.brain import Decision, Lead, build_messages
+from app.config import Settings
+from app.instagram import IncomingMessage, parse_events, split_text, verify_signature
+from app.main import create_app
+from app.store import Message, Store
+
+
+class FakeBrain:
+    def __init__(self, decision=None, fail=False):
+        self.calls: list[list[Message]] = []
+        self.decision = decision
+        self.fail = fail
+
+    async def decide(self, history):
+        self.calls.append(history)
+        if self.fail:
+            return None
+        return self.decision or Decision(
+            reply="Hi! Our next course starts in March.",
+            handoff=False,
+            handoff_reason="",
+            lead=Lead(name="", phone="", email="", interest=""),
+        )
+
+
+class FakeInstagram:
+    def __init__(self):
+        self.sent: list[tuple[str, str]] = []
+
+    async def send_text(self, user_id, text):
+        self.sent.append((user_id, text))
+        return [f"bot-mid-{len(self.sent)}"]
+
+    async def typing(self, user_id):
+        pass
+
+    async def aclose(self):
+        pass
+
+
+def make_agent(brain=None, **kw):
+    store = Store(":memory:")
+    agent = Agent(
+        store,
+        brain or FakeBrain(),
+        FakeInstagram(),
+        debounce_seconds=kw.get("debounce", 0.05),
+        human_pause_hours=12,
+        history_limit=30,
+        fallback_reply="A team member will reply soon.",
+    )
+    agent.notifications = []
+
+    async def notify(event, user_id, text):
+        agent.notifications.append((event, user_id, text))
+
+    agent.notify = notify
+    return agent
+
+
+def msg(text, mid, user="u1", echo=False):
+    return IncomingMessage(user_id=user, mid=mid, text=text, is_echo=echo)
+
+
+def test_burst_of_messages_gets_one_reply():
+    async def run():
+        agent = make_agent()
+        agent.handle(msg("hi", "m1"))
+        agent.handle(msg("how much is the course?", "m2"))
+        await agent.drain()
+        return agent
+
+    agent = asyncio.run(run())
+    assert len(agent.instagram.sent) == 1
+    assert len(agent.brain.calls) == 1
+    assert [m.text for m in agent.brain.calls[0]] == ["hi", "how much is the course?"]
+
+
+def test_duplicate_webhook_is_ignored():
+    async def run():
+        agent = make_agent()
+        agent.handle(msg("hi", "m1"))
+        agent.handle(msg("hi", "m1"))
+        await agent.drain()
+        return agent
+
+    agent = asyncio.run(run())
+    assert len(agent.store.history("u1", 10)) == 2  # user + bot
+
+
+def test_human_reply_pauses_agent_but_bot_echo_does_not():
+    async def run():
+        agent = make_agent()
+        agent.handle(msg("hi", "m1"))
+        await agent.drain()
+        agent.handle(msg("Hi! Our next course starts in March.", "bot-mid-1", echo=True))
+        assert not agent.store.is_paused("u1")
+        agent.handle(msg("Hello, it's Sara from the team", "human-1", echo=True))
+        assert agent.store.is_paused("u1")
+        agent.handle(msg("thanks Sara", "m2"))
+        await agent.drain()
+        return agent
+
+    agent = asyncio.run(run())
+    assert len(agent.instagram.sent) == 1  # nothing sent after the human took over
+
+
+def test_handoff_pauses_and_notifies():
+    decision = Decision(
+        reply="I'll ask the team to help you with your refund.",
+        handoff=True,
+        handoff_reason="Refund request",
+        lead=Lead(name="Amal", phone="+33600000000", email="", interest="Coaching"),
+    )
+
+    async def run():
+        agent = make_agent(FakeBrain(decision))
+        agent.handle(msg("I want a refund", "m1"))
+        await agent.drain()
+        return agent
+
+    agent = asyncio.run(run())
+    assert agent.store.is_paused("u1")
+    events = [e for e, _, _ in agent.notifications]
+    assert events == ["new_lead", "handoff"]
+    assert agent.store.leads()[0]["phone"] == "+33600000000"
+
+
+def test_claude_failure_sends_fallback_and_hands_off():
+    async def run():
+        agent = make_agent(FakeBrain(fail=True))
+        agent.handle(msg("hello", "m1"))
+        await agent.drain()
+        return agent
+
+    agent = asyncio.run(run())
+    assert agent.instagram.sent == [("u1", "A team member will reply soon.")]
+    assert agent.store.is_paused("u1")
+
+
+def test_parse_events_handles_text_echo_attachments_and_ads():
+    payload = {
+        "object": "instagram",
+        "entry": [
+            {
+                "messaging": [
+                    {"sender": {"id": "cust"}, "recipient": {"id": "acad"},
+                     "message": {"mid": "a", "text": "price?", "referral": {"ad_id": "123"}}},
+                    {"sender": {"id": "acad"}, "recipient": {"id": "cust"},
+                     "message": {"mid": "b", "text": "Hi", "is_echo": True}},
+                    {"sender": {"id": "cust"}, "recipient": {"id": "acad"},
+                     "message": {"mid": "c", "attachments": [{"type": "audio"}]}},
+                    {"sender": {"id": "cust"}, "recipient": {"id": "acad"}, "read": {"mid": "a"}},
+                ]
+            }
+        ],
+    }
+    events = parse_events(payload)
+    assert [(e.user_id, e.is_echo) for e in events] == [("cust", False), ("cust", True), ("cust", False)]
+    assert "ad 123" in events[0].text and "price?" in events[0].text
+    assert "voice note" in events[2].text
+
+
+def test_build_messages_merges_and_starts_with_user():
+    hist = [
+        Message("assistant", "old bot msg", 0, "bot"),
+        Message("user", "a", 0, "user"),
+        Message("user", "b", 0, "user"),
+        Message("assistant", "hello", 0, "human"),
+    ]
+    out = build_messages(hist)
+    assert out[0] == {"role": "user", "content": "a\nb"}
+    assert out[1]["content"].startswith("[Sent by a team member]")
+
+
+def test_split_text_respects_limit():
+    chunks = split_text("word " * 600)
+    assert all(len(c) <= 1000 for c in chunks) and len(chunks) == 3
+
+
+def test_signature():
+    body = b'{"x":1}'
+    sig = "sha256=" + hmac.new(b"secret", body, hashlib.sha256).hexdigest()
+    assert verify_signature("secret", body, sig)
+    assert not verify_signature("secret", body, "sha256=bad")
+    assert not verify_signature("secret", body, None)
+
+
+def test_webhook_endpoints():
+    settings = Settings(verify_token="vt", app_secret="secret", admin_token="adm", database_path=":memory:")
+    agent = make_agent()
+    with TestClient(create_app(settings, agent)) as client:
+        r = client.get("/webhook", params={"hub.mode": "subscribe", "hub.verify_token": "vt", "hub.challenge": "42"})
+        assert r.status_code == 200 and r.text == "42"
+        assert client.get("/webhook", params={"hub.mode": "subscribe", "hub.verify_token": "no"}).status_code == 403
+
+        body = json.dumps({"object": "instagram", "entry": [{"messaging": [
+            {"sender": {"id": "cust"}, "recipient": {"id": "acad"}, "message": {"mid": "z", "text": "hi"}}
+        ]}]}).encode()
+        assert client.post("/webhook", content=body, headers={"X-Hub-Signature-256": "sha256=bad"}).status_code == 401
+        sig = "sha256=" + hmac.new(b"secret", body, hashlib.sha256).hexdigest()
+        assert client.post("/webhook", content=body, headers={"X-Hub-Signature-256": sig}).status_code == 200
+
+        assert client.get("/admin/leads").status_code == 401
+        assert client.get("/admin/leads", headers={"Authorization": "Bearer adm"}).status_code == 200
+    assert agent.instagram.sent and agent.instagram.sent[0][0] == "cust"
