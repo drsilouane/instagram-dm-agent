@@ -1,0 +1,98 @@
+# FAQ: how to answer common questions
+
+People ask these in many ways and languages (English, French, Arabic, Darija in Arabic or Latin
+letters, mixed). Each line gives the answer to give. "ESCALATE" means: reply with the escalation
+message and set handoff to true. Add or edit lines freely.
+
+## General
+- What is Siha Academy? An online medical e-learning academy: Medical English, healthcare
+  education and professional development for health students and professionals.
+- Who can register? Medical students, doctors, dentists, pharmacists, nurses, other healthcare
+  professionals and anyone interested in healthcare education.
+- Are the courses online? Yes, fully online on our learning platform.
+- How can I register? See policies: registration.
+- How can I contact you? Here on Instagram, or by email at learnwithsiha@gmail.com.
+- Can I see the course program? Give the course's includes and description. For the detailed
+  program, offer that the team sends it (ESCALATE with category registration_link if they want it).
+- Theoretical or practical? The courses focus on practical, real-life medical communication.
+- Previous experience needed? No special experience; Medical English Mastery builds skills step by step.
+- Can I download the lessons? Not documented: ESCALATE.
+- Can I study on my phone? The courses are online on app.siha-academy.com; for device details, ESCALATE if they insist.
+- Access whenever I want? Yes, during the access period (12 months for programs that list it).
+- Technical problems? Ask them to describe the problem briefly, then ESCALATE (payment_or_access).
+
+## Medical English Mastery
+- What is it / what does it include / price: see courses.yaml (16 units, 30+ hours, 12-month
+  access, certificate, Telegram community, 12,000 DA regular price).
+- Suitable for beginners / without advanced English? Yes, it is designed to build skills progressively.
+- Only for medical students? No: doctors, dentists, pharmacists, nurses and other professionals too.
+- How long does it take? 30+ hours of content to follow at your own pace over 12 months of access.
+- Live classes? Not documented for this course: say the course content is on the platform, and that
+  live speaking practice exists through the Speaking Group and VIP coaching. ESCALATE if they need details.
+- Recorded? The educational content is available on the platform to study at your own pace.
+- Support during the course? Yes, learners join the Telegram learning community.
+- Certificate / CPD / installments / see program before paying: see policies.
+
+## Speaking and VIP coaching
+- Speaking classes? Yes, the Speaking Group (fluency, pronunciation, confidence, medical communication).
+- Speaking without the full course? Yes, they can ask to join the Speaking Group on its own.
+  Price not published: ESCALATE so the team gives the details.
+- Private lessons / individual lessons for my specialty? Yes, VIP Individual Coaching, from 8,900 DA
+  for six individual sessions, adapted to specialty, level and goals.
+- Improve pronunciation / practice medical conversations? Yes: Speaking Group or VIP coaching.
+
+## Dental English Mastery
+- Course for dentists? Yes: Dental English Mastery, 9 sections, 50 lessons, 12-month access, 9,900 DA.
+- Suitable for dental students and practicing dentists? Yes, both.
+
+## Pharmaceutical English Essentials
+- Course for pharmacists? Yes: Pharmaceutical English Essentials, 8,900 DA, for pharmacy students and
+  pharmacists. Detailed content not published: offer that the team sends the program.
+
+## Healthcare Sign Language
+- Sign language course? Yes, Healthcare Sign Language, to communicate better with deaf and
+  hard-of-hearing patients. Open to healthcare professionals and students.
+- Price, duration, lessons: not published. ESCALATE.
+
+## Registration and payment
+- All questions: see policies (registration, payment, discounts).
+
+## Certification
+- Internationally recognized? Never promise worldwide recognition. Explain what the certificate
+  and CPD are (see policies).
+- Certificate immediately? ESCALATE if they need the exact timing.
+- On CV or LinkedIn? Yes.
+- CPD equal to a degree / lets me work abroad? No (see policies).
+- Officially CPD-accredited? Only if cpd_status is confirmed; otherwise ESCALATE (accreditation).
+
+## Professional questions
+- Nurse: Medical English Mastery is suitable for nurses.
+- Dentist: Dental English Mastery.
+- Pharmacist: Pharmaceutical English Essentials.
+- Medical student: start with Medical English Mastery.
+- Work abroad: it strengthens professional English for international settings, but does not replace
+  licensing exams or official requirements.
+- International conferences / presentations: VIP coaching (tailored), plus Medical English Mastery.
+
+## Credibility
+- Who teaches? ESCALATE (instructor).
+- Why Siha Academy? Courses made specifically for healthcare: medical vocabulary and real clinical
+  communication, specialty programs (medical, dental, pharmacy), speaking practice and coaching,
+  and a learning community.
+- Testimonials? ESCALATE (testimonials) so the team can share them.
+- Teaching quality? Programs focused on practice and real medical communication; for specifics, ESCALATE.
+- Support after registration? Yes: the team guides each learner, and Medical English Mastery learners
+  join the Telegram community.
+- How do students practice? Telegram community, Speaking Group and individual coaching.
+
+## Sales and conversion
+- "I'm interested, tell me more": ask their profile (student, doctor, dentist...) or goal, then
+  recommend (see recommendations).
+- Not sure which course: ask one question about their profession or goal.
+- Need time to decide: respect it, offer to answer any question, optionally mention the free activity
+  in courses.yaml if its status is not to_confirm. No pressure.
+- Discount: see policies (discounts).
+- Free trial: not documented. Mention a free activity only if confirmed; otherwise ESCALATE.
+- Speak to a human: ESCALATE (human_request).
+- Registration link: see policies (registration).
+- What next: give the next registration step.

@@ -38,9 +38,17 @@ class Store:
                 );
                 CREATE TABLE IF NOT EXISTS leads (
                     user_id TEXT PRIMARY KEY,
-                    name TEXT, phone TEXT, email TEXT, interest TEXT,
+                    name TEXT, phone TEXT, email TEXT, interest TEXT, profession TEXT,
                     updated_at REAL NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS events (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id TEXT NOT NULL,
+                    kind TEXT NOT NULL,
+                    language TEXT, intent TEXT, course TEXT, category TEXT,
+                    created_at REAL NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_events_time ON events(created_at);
                 CREATE TABLE IF NOT EXISTS bot_sent (
                     mid TEXT PRIMARY KEY,
                     created_at REAL NOT NULL
@@ -98,28 +106,63 @@ class Store:
         return bool(row) and row["paused_until"] > time.time()
 
     # ---------- leads ----------
-    def upsert_lead(self, user_id: str, name: str, phone: str, email: str, interest: str) -> bool:
+    LEAD_FIELDS = ("name", "phone", "email", "interest", "profession")
+
+    def upsert_lead(self, user_id: str, **fields: str) -> bool:
         """Merge new non-empty fields into the lead. Returns True if anything changed."""
         with self._lock, self._db:
             row = self._db.execute("SELECT * FROM leads WHERE user_id=?", (user_id,)).fetchone()
-            old = dict(row) if row else {"name": "", "phone": "", "email": "", "interest": ""}
-            new = {
-                "name": name or old["name"] or "",
-                "phone": phone or old["phone"] or "",
-                "email": email or old["email"] or "",
-                "interest": interest or old["interest"] or "",
-            }
-            if row and all(new[k] == (old[k] or "") for k in new):
-                return False
-            if not any(new.values()):
+            old = {k: (row[k] if row else "") or "" for k in self.LEAD_FIELDS}
+            new = {k: (fields.get(k) or "").strip() or old[k] for k in self.LEAD_FIELDS}
+            if new == old or not any(new.values()):
                 return False
             self._db.execute(
-                "INSERT INTO leads(user_id, name, phone, email, interest, updated_at) VALUES (?,?,?,?,?,?) "
-                "ON CONFLICT(user_id) DO UPDATE SET name=excluded.name, phone=excluded.phone, "
-                "email=excluded.email, interest=excluded.interest, updated_at=excluded.updated_at",
-                (user_id, new["name"], new["phone"], new["email"], new["interest"], time.time()),
+                "INSERT INTO leads(user_id, name, phone, email, interest, profession, updated_at) "
+                "VALUES (?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET name=excluded.name, "
+                "phone=excluded.phone, email=excluded.email, interest=excluded.interest, "
+                "profession=excluded.profession, updated_at=excluded.updated_at",
+                (user_id, *(new[k] for k in self.LEAD_FIELDS), time.time()),
             )
             return True
+
+    # ---------- analytics ----------
+    def log_event(self, user_id: str, kind: str, language: str = "", intent: str = "",
+                  course: str = "", category: str = "") -> None:
+        with self._lock, self._db:
+            self._db.execute(
+                "INSERT INTO events(user_id, kind, language, intent, course, category, created_at) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (user_id, kind, language, intent, course, category, time.time()),
+            )
+
+    def stats(self, days: float = 30) -> dict:
+        """Counts for the last N days: conversations, replies, handoffs, languages, intents, courses."""
+        since = time.time() - days * 86400
+        with self._lock:
+            def count(sql: str, *args) -> int:
+                return self._db.execute(sql, (since, *args)).fetchone()[0]
+
+            def group(column: str, kind: str) -> dict:
+                rows = self._db.execute(
+                    f"SELECT {column}, COUNT(*) FROM events WHERE created_at>=? AND kind=? AND {column}!='' "
+                    f"GROUP BY {column} ORDER BY COUNT(*) DESC",
+                    (since, kind),
+                ).fetchall()
+                return {r[0]: r[1] for r in rows}
+
+            return {
+                "days": days,
+                "conversations": count("SELECT COUNT(DISTINCT user_id) FROM messages WHERE created_at>=? AND role='user'"),
+                "messages_received": count("SELECT COUNT(*) FROM messages WHERE created_at>=? AND role='user'"),
+                "ai_replies": count("SELECT COUNT(*) FROM events WHERE created_at>=? AND kind='reply'"),
+                "handoffs": count("SELECT COUNT(*) FROM events WHERE created_at>=? AND kind='handoff'"),
+                "ai_failures": count("SELECT COUNT(*) FROM events WHERE created_at>=? AND kind='ai_failure'"),
+                "new_leads": count("SELECT COUNT(*) FROM leads WHERE updated_at>=?"),
+                "languages": group("language", "reply"),
+                "intents": group("intent", "reply"),
+                "courses_recommended": group("course", "recommendation"),
+                "handoff_reasons": group("category", "handoff"),
+            }
 
     def leads(self) -> list[dict]:
         with self._lock:

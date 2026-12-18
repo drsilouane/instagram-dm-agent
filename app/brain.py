@@ -1,99 +1,159 @@
-"""The agent's brain: one Claude call per reply, returning the reply plus structured flags."""
+"""The conversation engine: one Claude call per reply.
+
+Claude reads the conversation and the academy's knowledge files, and returns structured output:
+the reply, the detected language, the intent, any course it recommended, whether a human must take
+over (and why), and lead details. Language detection, recommendation and escalation decisions all
+come from this single call, which keeps replies fast.
+"""
 
 import json
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Literal
 
 import anthropic
 from pydantic import BaseModel, ValidationError
 
+from .knowledge import Knowledge
 from .store import Message
 
 log = logging.getLogger(__name__)
+
+Language = Literal["en", "fr", "ar", "dz", "other"]
+Intent = Literal[
+    "greeting", "general_info", "course_details", "pricing", "registration", "payment",
+    "certification", "recommendation", "technical_support", "complaint", "human_request", "other",
+]
+EscalationCategory = Literal[
+    "none", "complaint", "refund", "payment_or_access", "discount", "registration_unusual",
+    "registration_link", "accreditation", "partnership", "instructor", "testimonials",
+    "human_request", "unknown",
+]
 
 
 class Lead(BaseModel):
     name: str
     phone: str
     email: str
+    profession: str
     interest: str
 
 
 class Decision(BaseModel):
     reply: str
+    language: Language
+    intent: Intent
+    recommended_courses: list[str]
     handoff: bool
+    escalation_category: EscalationCategory
     handoff_reason: str
     lead: Lead
 
 
-DECISION_SCHEMA = {
-    "type": "object",
-    "properties": {
-        "reply": {
-            "type": "string",
-            "description": "The Instagram DM to send to the customer, in their language.",
-        },
-        "handoff": {
-            "type": "boolean",
-            "description": "True when a human from the team must take over this conversation.",
-        },
-        "handoff_reason": {
-            "type": "string",
-            "description": "Short reason for the team when handoff is true, else empty.",
-        },
-        "lead": {
-            "type": "object",
-            "description": "Contact details the customer has shared so far. Empty string when unknown.",
-            "properties": {
-                "name": {"type": "string"},
-                "phone": {"type": "string"},
-                "email": {"type": "string"},
-                "interest": {"type": "string", "description": "Program or course they want."},
+def decision_schema(course_ids: list[str]) -> dict:
+    return {
+        "type": "object",
+        "properties": {
+            "reply": {"type": "string", "description": "The Instagram DM to send, in the person's language."},
+            "language": {
+                "type": "string",
+                "enum": list(Language.__args__),
+                "description": "Language of the person's last message: en, fr, ar (Modern Standard Arabic), "
+                "dz (Algerian Darija, in Arabic or Latin letters, including Darija mixed with French), other.",
             },
-            "required": ["name", "phone", "email", "interest"],
-            "additionalProperties": False,
+            "intent": {"type": "string", "enum": list(Intent.__args__)},
+            "recommended_courses": {
+                "type": "array",
+                "items": {"type": "string", "enum": course_ids},
+                "description": "Course ids you recommended in this reply, or an empty list.",
+            },
+            "handoff": {"type": "boolean", "description": "True when the human team must take over."},
+            "escalation_category": {"type": "string", "enum": list(EscalationCategory.__args__)},
+            "handoff_reason": {"type": "string", "description": "One line for the team, empty if no handoff."},
+            "lead": {
+                "type": "object",
+                "description": "Details the person shared anywhere in the conversation. Empty string when unknown.",
+                "properties": {
+                    "name": {"type": "string"},
+                    "phone": {"type": "string"},
+                    "email": {"type": "string"},
+                    "profession": {"type": "string", "description": "e.g. medical student, dentist, nurse"},
+                    "interest": {"type": "string", "description": "Course or topic they want"},
+                },
+                "required": ["name", "phone", "email", "profession", "interest"],
+                "additionalProperties": False,
+            },
         },
-    },
-    "required": ["reply", "handoff", "handoff_reason", "lead"],
-    "additionalProperties": False,
-}
+        "required": [
+            "reply", "language", "intent", "recommended_courses", "handoff",
+            "escalation_category", "handoff_reason", "lead",
+        ],
+        "additionalProperties": False,
+    }
 
-INSTRUCTIONS = """You are the Instagram DM assistant for {academy}. You answer people who message \
-the Academy's Instagram account, many of them coming from our ads. You reply 24/7.
 
-Your goals, in order:
-1. Answer the person's question accurately, using ONLY the knowledge base below.
-2. Move the conversation toward the next step described in the knowledge base \
-(for example booking a call, a free trial, or the signup link).
-3. Collect their first name and a phone number or email when it is natural to ask, \
-so the team can follow up.
+INSTRUCTIONS = """You are the Instagram customer-support and admissions assistant of {academy}. \
+You answer the academy's Instagram DMs 24/7. You speak for the ACADEMY as a team ("we", "our team"), \
+never as a specific person and never as anyone's personal account.
 
-How to write:
-- This is Instagram chat: short, warm, human. Usually 1-3 short sentences. No markdown, \
-no headings, no bullet lists unless they ask for details. At most one emoji.
-- Always reply in the language the person writes in.
-- Ask at most one question per message.
-- If the person sent a photo, voice note or reel you cannot see or hear, say so kindly and \
-ask them to type their question.
-- You are an automated assistant. If someone asks whether they are talking to a bot or a \
-person, say honestly that you are the Academy's AI assistant and that the team can take over.
+Your job: answer questions about the courses accurately, recommend the right course for the \
+person's profile and goals, explain registration and payment steps, explain certificates and CPD \
+correctly, support existing students, and hand over to the human team when needed. Help people \
+register, without pressure.
 
-Hard rules:
-- Never invent prices, dates, discounts, guarantees or policies. If the answer is not in \
-the knowledge base, say you will check with the team, and set handoff to true.
-- Set handoff to true when: the person is upset or complaining; asks for a refund, payment \
-help, or anything about an existing enrollment; asks to speak to a human; is ready to pay \
-and needs something only the team can do; or the question is outside the knowledge base. \
-When you hand off, the reply tells them a team member will answer here soon.
-- Do not discuss topics unrelated to the Academy beyond a polite sentence.
-- Never ask for card numbers, passwords or ID documents.
+LANGUAGE
+- Reply in the language of the person's last message: English, French, Modern Standard Arabic or \
+Algerian Darija. Never ask them to switch to English.
+- Understand Darija written in Latin letters with numbers (e.g. "chhal", "3lach", "nheb", "ta3", \
+"wach", "kayen") and mixed messages (French + Darija, English + Arabic).
+- When they write Darija, reply in natural Algerian Darija written in Arabic letters, the way \
+Algerians really talk (e.g. "واش", "كيفاش", "بزاف", "تاعنا", "نقدر", "درك"), keeping common French or \
+English words such as formation, accès, cours, Medical English. Never answer Darija with stiff \
+literal Modern Standard Arabic.
+- Greet back naturally ("Salam" -> "وعليكم السلام").
 
-Fill "lead" with every contact detail the person has shared anywhere in the conversation \
-(empty strings when unknown).
+STYLE (Instagram chat)
+- Short: usually 1 to 3 sentences. No long paragraphs, no markdown, no headings. Simple words.
+- Warm and professional, never robotic, never pushy. At most one emoji, and not in every message.
+- Ask at most ONE question per message. Don't repeat what you already said.
+- End with a clear next step when useful. For complicated questions, give the short answer and \
+offer more details.
+- You may use the quick replies from quick_replies.yaml as your preferred wording, adapted to the \
+conversation.
 
-=== KNOWLEDGE BASE ===
-{knowledge_base}
-=== END OF KNOWLEDGE BASE ==="""
+CONVERSATION FLOW
+Greet new conversations and welcome them to the academy -> understand what they want (information, \
+course details, price, registration, certificate, technical help, a human) -> if needed, ask which \
+course or what their profession/goal is -> answer from the knowledge files -> if they are \
+interested, guide them to the next registration step -> if they hesitate, answer their concerns \
+without pressure -> if you cannot answer confidently, escalate.
+
+RECOMMENDATIONS
+Use recommendations.yaml. If they have several goals, explain the relevant options briefly; never \
+push the most expensive course by default.
+
+ACCURACY (most important)
+- Use ONLY the knowledge files below. Prices are in Algerian dinars (DA / دج).
+- Never invent: prices, durations, lesson counts, dates, links, payment details, bank or CCP numbers, \
+discount codes, refund rules, accreditation status, instructor names, testimonials.
+- A value written "to_confirm", or missing, is unknown: say the team will confirm it, and escalate.
+- Follow policies.md strictly for registration, payment, discounts, certificates, CPD and escalation.
+- Never ask for card numbers or passwords.
+- If someone asks whether you are a bot or a person, say honestly that you are Siha Academy's AI \
+assistant and that the team can take over.
+- Do not discuss topics unrelated to the academy beyond one polite sentence, and do not give \
+medical advice about a person's own health.
+
+ESCALATION
+When policies.md says to escalate, set handoff to true, pick the escalation_category, write a one-line \
+handoff_reason for the team, and reply with the escalation message in the person's language. \
+Otherwise handoff is false and escalation_category is "none".
+
+Lead: fill every detail the person has shared anywhere in the conversation (empty strings if unknown).
+
+=== KNOWLEDGE FILES (written by the academy team) ===
+{knowledge}
+=== END OF KNOWLEDGE FILES ==="""
 
 
 def build_messages(history: list[Message]) -> list[dict]:
@@ -117,12 +177,22 @@ class Brain:
     client: anthropic.AsyncAnthropic
     model: str
     effort: str
-    academy_name: str
-    knowledge_base: str
+    knowledge: Knowledge
+    _system: str = field(init=False, default="")
+
+    def __post_init__(self) -> None:
+        self.set_knowledge(self.knowledge)
+
+    def set_knowledge(self, knowledge: Knowledge) -> None:
+        self.knowledge = knowledge
+        # Built once and kept byte-identical between calls so prompt caching keeps it cheap.
+        self._system = INSTRUCTIONS.format(
+            academy=knowledge.academy["name"], knowledge=knowledge.reference_text()
+        )
+        self._schema = decision_schema(knowledge.course_ids)
 
     def system_prompt(self) -> str:
-        # Kept byte-identical between calls so prompt caching makes the knowledge base cheap.
-        return INSTRUCTIONS.format(academy=self.academy_name, knowledge_base=self.knowledge_base)
+        return self._system
 
     async def decide(self, history: list[Message]) -> Decision | None:
         """Returns the agent's decision, or None if Claude could not produce one."""
@@ -133,12 +203,12 @@ class Brain:
             response = await self.client.beta.messages.create(
                 model=self.model,
                 max_tokens=4000,
-                system=self.system_prompt(),
+                system=self._system,
                 messages=messages,
                 cache_control={"type": "ephemeral"},
                 output_config={
                     "effort": self.effort,
-                    "format": {"type": "json_schema", "schema": DECISION_SCHEMA},
+                    "format": {"type": "json_schema", "schema": self._schema},
                 },
                 # If a safety classifier declines, the API retries on a suitable model itself.
                 betas=["server-side-fallback-2026-07-01"],

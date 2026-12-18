@@ -86,19 +86,26 @@ class Agent:
             self._workers.pop(user_id, None)
 
     async def _act(self, user_id: str, decision: Decision | None, last_text: str) -> None:
+        category = ""
         if decision is None:
             reply, handoff, reason = self.fallback_reply, True, "The AI could not answer this message."
+            category = "ai_failure"
+            self.store.log_event(user_id, "ai_failure")
         else:
             reply, handoff, reason = decision.reply.strip(), decision.handoff, decision.handoff_reason
+            category = decision.escalation_category if decision.escalation_category != "none" else "unknown"
             if not reply:
                 reply = self.fallback_reply
+            self.store.log_event(user_id, "reply", language=decision.language, intent=decision.intent)
+            for course in decision.recommended_courses:
+                self.store.log_event(user_id, "recommendation", course=course)
             lead = decision.lead
-            if self.store.upsert_lead(user_id, lead.name, lead.phone, lead.email, lead.interest):
+            if self.store.upsert_lead(user_id, **lead.model_dump()):
                 await self.notify(
                     "new_lead",
                     user_id,
-                    f"New/updated lead: {lead.name or '?'} | {lead.phone or '-'} | "
-                    f"{lead.email or '-'} | interested in: {lead.interest or '-'}",
+                    f"New/updated lead: {lead.name or '?'} | {lead.profession or '-'} | "
+                    f"{lead.phone or '-'} | {lead.email or '-'} | interested in: {lead.interest or '-'}",
                 )
 
         chunks = {(user_id, c) for c in split_text(reply)}
@@ -114,10 +121,11 @@ class Agent:
 
         if handoff:
             self.store.pause(user_id, self.human_pause_hours)
+            self.store.log_event(user_id, "handoff", category=category)
             await self.notify(
                 "handoff",
                 user_id,
-                f"Needs a human: {reason or 'no reason given'}\nLast message: {last_text[:300]}",
+                f"Needs a human ({category}): {reason or 'no reason given'}\nLast message: {last_text[:300]}",
             )
 
     # ------------------------------------------------------------------ alerts

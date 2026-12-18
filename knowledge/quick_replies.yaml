@@ -1,0 +1,76 @@
+# Ready-made replies in 4 languages.
+# The agent uses them as its preferred wording (it adapts them to the conversation).
+# The team can also copy them into Instagram's "Saved replies" for manual answers.
+# Keys: en = English, fr = French, ar = Modern Standard Arabic, dz = Algerian Darija.
+
+welcome:
+  en: "Hello and welcome to Siha Academy! 👋 How can I help you today?"
+  fr: "Bonjour et bienvenue chez Siha Academy ! 👋 Comment puis-je vous aider ?"
+  ar: "مرحباً بكم في Siha Academy! 👋 كيف يمكننا مساعدتكم؟"
+  dz: "مرحبا بيك في Siha Academy! 👋 كيفاش نقدر نعاونك؟"
+
+course_prices:
+  en: "Medical English Mastery: 12,000 DA · Dental English Mastery: 9,900 DA · Pharmaceutical English Essentials: 8,900 DA · VIP Coaching: from 8,900 DA (6 sessions). Which one interests you?"
+  fr: "Medical English Mastery : 12 000 DA · Dental English Mastery : 9 900 DA · Pharmaceutical English Essentials : 8 900 DA · Coaching VIP : à partir de 8 900 DA (6 séances). Laquelle vous intéresse ?"
+  ar: "Medical English Mastery: 12,000 دج · Dental English Mastery: 9,900 دج · Pharmaceutical English Essentials: 8,900 دج · Coaching VIP: ابتداءً من 8,900 دج (6 حصص). أي دورة تهمّكم؟"
+  dz: "Medical English Mastery بـ 12,000 دج · Dental English Mastery بـ 9,900 دج · Pharmaceutical English Essentials بـ 8,900 دج · Coaching VIP من 8,900 دج (6 حصص). واش هي اللي تهمك؟"
+
+course_description_mastery:
+  en: "Medical English Mastery is our flagship program: 16 units, 30+ hours of content, 12-month access, a certificate and a Telegram community. Would you like the price or the program?"
+  fr: "Medical English Mastery est notre programme phare : 16 unités, plus de 30 heures de contenu, 12 mois d'accès, un certificat et une communauté Telegram. Vous souhaitez le prix ou le programme ?"
+  ar: "Medical English Mastery هو برنامجنا الرئيسي: 16 وحدة، أكثر من 30 ساعة من المحتوى، وصول لمدة 12 شهراً، شهادة ومجتمع تعليمي على Telegram. هل تودّون معرفة السعر أم البرنامج؟"
+  dz: "Medical English Mastery هو التكوين الرئيسي تاعنا: 16 وحدة، أكثر من 30 ساعة محتوى، accès لمدة 12 شهر، شهادة وgroupe Telegram. تحب تعرف السعر ولا البرنامج؟"
+
+registration:
+  en: "To register: fill in the registration form, follow the payment instructions, and you'll receive your access once everything is confirmed. Shall our team send you the details?"
+  fr: "Pour vous inscrire : remplissez le formulaire, suivez les instructions de paiement, et vous recevrez vos accès une fois tout confirmé. Voulez-vous que notre équipe vous envoie les détails ?"
+  ar: "للتسجيل: املأ استمارة التسجيل، واتبع تعليمات الدفع، وستتلقى بيانات الدخول بعد تأكيد التسجيل والدفع. هل تريد أن يرسل لك فريقنا التفاصيل؟"
+  dz: "باش تسجل: عمّر الاستمارة، تبّع تعليمات الدفع، ومن بعد ما يتأكد كلش يوصلك الـaccès. تحب الفريق يبعثلك التفاصيل؟"
+
+payment_instructions:
+  en: "Our team will send you the available payment methods and instructions. Once you've paid, just send your confirmation here privately so we can verify it."
+  fr: "Notre équipe vous enverra les moyens de paiement disponibles et les instructions. Après le paiement, envoyez-nous simplement la confirmation ici en privé pour vérification."
+  ar: "سيرسل لكم فريقنا طرق الدفع المتاحة والتعليمات. بعد الدفع، أرسلوا لنا إثبات الدفع هنا في رسالة خاصة للتحقق منه."
+  dz: "الفريق تاعنا يبعثلك طرق الدفع والتعليمات. كي تخلّص، بعثلنا الـconfirmation هنا في الخاص باش نتحققو."
+
+certificate:
+  en: "Yes! You receive a certificate once you complete the course requirements. You can add it to your CV or LinkedIn."
+  fr: "Oui ! Vous recevez un certificat une fois les exigences du cours complétées. Vous pouvez l'ajouter à votre CV ou à LinkedIn."
+  ar: "نعم! تحصلون على شهادة بعد إتمام متطلبات الدورة، ويمكنكم إضافتها إلى سيرتكم الذاتية أو LinkedIn."
+  dz: "إيه! تاخذ شهادة كي تكمّل متطلبات الدورة، وتقدر تزيدها في الـCV ولا LinkedIn تاعك."
+
+cpd:
+  en: "CPD stands for Continuing Professional Development: it recognizes structured educational activities that contribute to your ongoing professional development. It's different from a university degree or a professional license."
+  fr: "CPD signifie Continuing Professional Development (développement professionnel continu) : il reconnaît des activités éducatives structurées qui contribuent à votre développement professionnel. Ce n'est ni un diplôme universitaire ni une licence professionnelle."
+  ar: "CPD تعني التطوير المهني المستمر، وهو اعتراف بالأنشطة التعليمية المنظمة التي تساهم في تطويركم المهني. وهو يختلف عن الشهادة الجامعية أو رخصة مزاولة المهنة."
+  dz: "CPD معناها Continuing Professional Development، يعني اعتراف بالتكوينات المنظمة اللي تزيد في المستوى المهني تاعك. ماشي شهادة جامعية وماشي رخصة باش تخدم."
+
+student_discount:
+  en: "The student price depends on current offers. Let me check with our team so they can give you the exact price."
+  fr: "Le tarif étudiant dépend des offres en cours. Je vérifie avec notre équipe pour qu'elle vous donne le prix exact."
+  ar: "سعر الطلبة يختلف حسب العروض الحالية. سأتحقق مع فريقنا ليعطيكم السعر الدقيق."
+  dz: "سعر الطلبة يتبدّل حسب العروض اللي كاينة. نسقسي الفريق ويعطيوك السعر بالضبط."
+
+technical_support:
+  en: "Sorry about that! Can you briefly describe the problem? I'll pass it to our team right away."
+  fr: "Désolé pour ce souci ! Pouvez-vous décrire brièvement le problème ? Je le transmets tout de suite à notre équipe."
+  ar: "نعتذر عن ذلك! هل يمكنكم وصف المشكلة باختصار؟ سأحوّلها مباشرة إلى فريقنا."
+  dz: "سمحلنا على هاد المشكل! وصفلنا واش صرا باختصار، ونبعثها للفريق درك."
+
+speaking_group:
+  en: "Yes! Our Speaking Group helps you improve fluency, pronunciation and confidence in medical communication, and you can join it without the full Medical English Mastery program."
+  fr: "Oui ! Notre Speaking Group vous aide à améliorer votre fluidité, votre prononciation et votre confiance en communication médicale, et vous pouvez le rejoindre sans le programme complet."
+  ar: "نعم! مجموعة Speaking Group تساعدكم على تحسين الطلاقة والنطق والثقة في التواصل الطبي، ويمكنكم الانضمام إليها دون شراء البرنامج الكامل."
+  dz: "إيه! الـSpeaking Group تعاونك تحسّن الطلاقة، النطق والثقة في الكلام الطبي، وتقدر تدخلها بلا ما تشري التكوين الكامل."
+
+vip_coaching:
+  en: "VIP Individual Coaching is one-to-one Medical English adapted to your specialty, level and goals, from 8,900 DA for six sessions. What's your specialty?"
+  fr: "Le Coaching VIP individuel, c'est de l'anglais médical en tête-à-tête adapté à votre spécialité, votre niveau et vos objectifs, à partir de 8 900 DA pour six séances. Quelle est votre spécialité ?"
+  ar: "Coaching VIP هو تدريب فردي في الإنجليزية الطبية حسب تخصصكم ومستواكم وأهدافكم، ابتداءً من 8,900 دج لست حصص. ما هو تخصصكم؟"
+  dz: "الـCoaching VIP هو حصص فردية في Medical English على حساب التخصص، المستوى والأهداف تاعك، من 8,900 دج لـ 6 حصص. واش هو التخصص تاعك؟"
+
+human_support:
+  en: "I'd be happy to help! Let me forward your question to our team so they can provide you with accurate information."
+  fr: "Je serais ravi de vous aider ! Je vais transmettre votre demande à notre équipe afin qu'elle puisse vous apporter une réponse précise."
+  ar: "يسعدنا مساعدتكم! سأقوم بتحويل استفساركم إلى فريقنا للحصول على إجابة دقيقة."
+  dz: "بكل سرور! نبعث استفسارك للفريق تاعنا باش يعطوك إجابة دقيقة."

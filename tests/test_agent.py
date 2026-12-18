@@ -10,7 +10,19 @@ from app.brain import Decision, Lead, build_messages
 from app.config import Settings
 from app.instagram import IncomingMessage, parse_events, split_text, verify_signature
 from app.main import create_app
+from app.knowledge import load_knowledge
 from app.store import Message, Store
+
+KNOWLEDGE = load_knowledge("knowledge")
+
+
+def decision(reply="Hi! Our next course starts in March.", handoff=False, category="none", reason="",
+             lead=None, courses=None, language="en", intent="general_info"):
+    return Decision(
+        reply=reply, language=language, intent=intent, recommended_courses=courses or [],
+        handoff=handoff, escalation_category=category, handoff_reason=reason,
+        lead=lead or Lead(name="", phone="", email="", profession="", interest=""),
+    )
 
 
 class FakeBrain:
@@ -18,17 +30,13 @@ class FakeBrain:
         self.calls: list[list[Message]] = []
         self.decision = decision
         self.fail = fail
+        self.knowledge = KNOWLEDGE
 
     async def decide(self, history):
         self.calls.append(history)
         if self.fail:
             return None
-        return self.decision or Decision(
-            reply="Hi! Our next course starts in March.",
-            handoff=False,
-            handoff_reason="",
-            lead=Lead(name="", phone="", email="", interest=""),
-        )
+        return self.decision or decision()
 
 
 class FakeInstagram:
@@ -114,15 +122,14 @@ def test_human_reply_pauses_agent_but_bot_echo_does_not():
 
 
 def test_handoff_pauses_and_notifies():
-    decision = Decision(
-        reply="I'll ask the team to help you with your refund.",
-        handoff=True,
-        handoff_reason="Refund request",
-        lead=Lead(name="Amal", phone="+33600000000", email="", interest="Coaching"),
+    d = decision(
+        reply="I'll ask the team to help you with your refund.", handoff=True, category="refund",
+        reason="Refund request",
+        lead=Lead(name="Amal", phone="0550000000", email="", profession="dentist", interest="Dental English"),
     )
 
     async def run():
-        agent = make_agent(FakeBrain(decision))
+        agent = make_agent(FakeBrain(d))
         agent.handle(msg("I want a refund", "m1"))
         await agent.drain()
         return agent
@@ -131,7 +138,9 @@ def test_handoff_pauses_and_notifies():
     assert agent.store.is_paused("u1")
     events = [e for e, _, _ in agent.notifications]
     assert events == ["new_lead", "handoff"]
-    assert agent.store.leads()[0]["phone"] == "+33600000000"
+    lead = agent.store.leads()[0]
+    assert lead["phone"] == "0550000000" and lead["profession"] == "dentist"
+    assert agent.store.stats()["handoff_reasons"] == {"refund": 1}
 
 
 def test_claude_failure_sends_fallback_and_hands_off():
@@ -210,5 +219,8 @@ def test_webhook_endpoints():
         assert client.post("/webhook", content=body, headers={"X-Hub-Signature-256": sig}).status_code == 200
 
         assert client.get("/admin/leads").status_code == 401
-        assert client.get("/admin/leads", headers={"Authorization": "Bearer adm"}).status_code == 200
+        auth = {"Authorization": "Bearer adm"}
+        assert client.get("/admin/leads", headers=auth).status_code == 200
+        assert client.get("/admin/stats", headers=auth).json()["conversations"] >= 0
+        assert set(client.get("/admin/quick-replies", headers=auth).json()["welcome"]) == {"en", "fr", "ar", "dz"}
     assert agent.instagram.sent and agent.instagram.sent[0][0] == "cust"

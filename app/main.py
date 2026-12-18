@@ -12,6 +12,7 @@ from .agent import Agent
 from .brain import Brain
 from .config import Settings
 from .instagram import InstagramClient, parse_events, verify_signature
+from .knowledge import KnowledgeError, load_knowledge
 from .store import Store
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -25,8 +26,7 @@ def build_agent(settings: Settings) -> Agent:
             client=anthropic.AsyncAnthropic(),  # reads ANTHROPIC_API_KEY
             model=settings.claude_model,
             effort=settings.claude_effort,
-            academy_name=settings.academy_name,
-            knowledge_base=settings.knowledge_base(),
+            knowledge=load_knowledge(settings.knowledge_dir),  # stops startup on a broken file
         ),
         instagram=InstagramClient(
             settings.access_token, settings.ig_account_id, settings.graph_host, settings.graph_version
@@ -88,6 +88,28 @@ def create_app(settings: Settings | None = None, agent: Agent | None = None) -> 
     async def leads(request: Request, authorization: str | None = Header(None)):
         _check_admin(authorization)
         return request.app.state.agent.store.leads()
+
+    @app.get("/admin/stats")
+    async def stats(request: Request, days: float = 30, authorization: str | None = Header(None)):
+        """Conversations, replies, handoffs, languages, intents and recommended courses."""
+        _check_admin(authorization)
+        return request.app.state.agent.store.stats(days)
+
+    @app.get("/admin/quick-replies")
+    async def quick_replies(request: Request, authorization: str | None = Header(None)):
+        _check_admin(authorization)
+        return request.app.state.agent.brain.knowledge.quick_replies
+
+    @app.post("/admin/reload-knowledge")
+    async def reload_knowledge(request: Request, authorization: str | None = Header(None)):
+        """Re-reads the knowledge folder (prices, FAQ...) without restarting."""
+        _check_admin(authorization)
+        try:
+            knowledge = load_knowledge(settings.knowledge_dir)
+        except KnowledgeError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+        request.app.state.agent.brain.set_knowledge(knowledge)
+        return {"ok": True, "courses": knowledge.course_ids}
 
     @app.post("/admin/resume/{user_id}")
     async def resume(user_id: str, request: Request, authorization: str | None = Header(None)):

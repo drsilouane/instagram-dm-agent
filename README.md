@@ -1,137 +1,167 @@
-# Instagram DM agent for the Academy
+# Siha Academy: multilingual Instagram AI agent
 
-An AI assistant that answers your Instagram DMs 24/7, including the surge of messages
-your ads bring in. It uses Claude to write each reply from your own knowledge base.
+An AI assistant that answers Siha Academy's Instagram DMs 24/7 in **English, French, Modern
+Standard Arabic and Algerian Darija** (including Darija in Latin letters and mixed messages).
+It answers questions about the courses, recommends the right course for each profile, explains
+registration, payment, certificates and CPD, supports students, and hands over to the team when
+a human is needed. It speaks for **the academy**, never for a personal account.
 
-What it does:
-- Answers every DM within seconds, day and night, in the customer's language.
-- Waits a few seconds when someone sends several short messages in a row, then sends one reply.
-- Knows when a person came from an ad, a story reply, or sent a voice note or photo.
-- Collects name, phone, email and the program they want, and saves them as leads.
-- Hands the conversation to your team when needed (complaint, refund, unknown question,
-  "I want to talk to a human") and alerts you on Slack, Make or Zapier.
-- Steps back for 12 hours (you can change this) as soon as someone from your team
-  replies by hand from the Instagram app, so the bot and a person never talk over each other.
-- Never makes up prices or dates: if the answer isn't in your knowledge base, it hands off.
-
-```
-Customer DM --> Instagram --> Meta webhook --> this server --> Claude
-                                                    |
-                                     reply <--------+--> leads DB + alerts to your team
-```
+Powered by Claude (Anthropic). The team updates prices, courses, promotions, FAQ and quick
+replies by editing simple files in `knowledge/`, without touching the code.
 
 ---
 
-## Step 1: Prepare the Instagram account (about 15 minutes)
+## What the team edits: the `knowledge/` folder
 
-1. In the Instagram app: Settings -> Account type -> switch to a **Professional (Business)** account.
-2. Link it to the Academy's Facebook Page (Meta Business Suite -> Settings -> Instagram accounts).
-   This is needed for Click-to-Instagram-Direct ads.
-3. Instagram app -> Settings -> Messages and story replies -> Message controls / Connected tools ->
-   turn on **Allow access to messages**.
+| File | What's in it |
+|---|---|
+| `academy.yaml` | Name, website, platform, email, positioning, registration link |
+| `courses.yaml` | Every course: price (DA), what it includes, who it's for, CPD status, link. Also **promotions** and free activities |
+| `recommendations.yaml` | Which course to suggest for each profession or goal |
+| `policies.md` | Rules for registration, payment, discounts, certificates, CPD and escalation (with the 4-language escalation messages) |
+| `faq.md` | How to answer the 82 common questions |
+| `quick_replies.yaml` | Ready-made replies in en / fr / ar / dz (welcome, prices, registration, payment, certificate, CPD, student discount, support, speaking group, VIP coaching, human support) |
 
-## Step 2: Create the Meta app (about 30 minutes)
+Rules that keep the agent honest:
+- Anything written `to_confirm` (or left out) is treated as unknown: the agent never guesses, and
+  hands the question to the team.
+- A course is only described as officially CPD-accredited when its `cpd_status` is `confirmed`.
+- Links stay empty (`""`) until you have the exact link; the agent never invents one.
 
-1. Go to developers.facebook.com -> My Apps -> **Create app** -> type **Business**.
-2. Add the **Instagram** product and choose **API setup with Instagram login**.
-3. Under "Generate access tokens", add the Academy's Instagram account and generate a token.
-   Copy it: that's `IG_ACCESS_TOKEN`. Also copy the account id: `IG_ACCOUNT_ID`.
-4. App settings -> Basic (or the Instagram API setup page) -> copy the **App secret**: `IG_APP_SECRET`.
-5. Make sure the app has the `instagram_business_basic` and `instagram_business_manage_messages` permissions.
+After editing, redeploy, or call `POST /admin/reload-knowledge` (see Admin below). Files are
+checked when loaded: a typo (for example a price written in words) returns a clear error and the
+old knowledge stays active.
 
-Tokens last 60 days. Refresh them before they expire (Meta documents a refresh endpoint),
-or the agent stops replying.
-
-## Step 3: Get a Claude API key (5 minutes)
-
-1. Create an account at platform.claude.com, add billing, and create an API key.
-2. That's `ANTHROPIC_API_KEY`.
-
-## Step 4: Write the knowledge base (the most important step)
-
-Open `knowledge_base.md` and replace everything in [brackets]: programs, prices, start dates,
-current ad offers, the signup or booking link, FAQs, refund policy, tone. The agent only knows
-what is written there. Tip: copy the 20-30 questions you get most often from your current DMs.
-
-## Step 5: Deploy the server so it runs 24/7 (about 30 minutes)
-
-Any host that runs a Docker container or Python works. The simplest options are
-**Render** or **Railway**:
-
-1. Put this folder in a GitHub repository (keep `.env` out of it; `.gitignore` already does that).
-2. On Render: New -> Web Service -> pick the repo -> it detects the `Dockerfile`.
-3. Add the environment variables from `.env.example` (fill in your values).
-   Pick any random strings for `IG_VERIFY_TOKEN` and `ADMIN_TOKEN`.
-4. Add a **persistent disk** mounted at `/data` and set `DATABASE_PATH=/data/agent.db`,
-   so conversations and leads survive restarts.
-5. Use a paid plan that never sleeps (free plans go to sleep and miss messages).
-6. Deploy. Open `https://YOUR-APP-URL/health`: it should show `{"ok": true}`.
-
-Run **one** instance only: the agent keeps track of conversations in progress in memory.
-
-## Step 6: Connect Instagram to the server
-
-1. In the Meta app -> Instagram -> API setup with Instagram login -> **Configure webhooks**.
-2. Callback URL: `https://YOUR-APP-URL/webhook`
-3. Verify token: the same value as `IG_VERIFY_TOKEN`. Click **Verify and save**.
-4. Subscribe to the **messages** field (also `messaging_referral` if listed, for ad info).
-5. Send a DM to the Academy account from another Instagram account. You should get a reply
-   within a few seconds.
-
-## Step 7: Go live for the public (App Review)
-
-While the app is in development mode, only people with a role on the app (admins, testers)
-get replies. To answer everyone:
-
-1. Switch the app to **Live** mode.
-2. Request **Advanced Access** for `instagram_business_manage_messages` via **App Review**.
-   You'll need a privacy policy URL and a short screen recording of the agent answering a DM.
-3. Complete **Business Verification** if Meta asks for it.
-
-Review usually takes a few days. Test thoroughly in the meantime.
-
-## Step 8: Connect your ads
-
-- Create campaigns with the **Engagement** or **Leads** objective and pick **Messages ->
-  Instagram** as the destination (Click-to-Instagram-Direct).
-- Add **ice breakers** (preset questions such as "What are the prices?" or "When is the next start date?")
-  in the ad's message template so people start with one tap.
-- The agent sees that the conversation came from an ad and can follow the offer you
-  described in the knowledge base.
-
-## Step 9: Alerts and leads
-
-- Set `NOTIFY_WEBHOOK_URL` to a **Slack incoming webhook** (or a Make/Zapier webhook that
-  sends to WhatsApp, email or Google Sheets). You'll get a message for every handoff and new lead.
-- See all leads: `GET https://YOUR-APP-URL/admin/leads` with header `Authorization: Bearer <ADMIN_TOKEN>`.
-- Give a conversation back to the bot early:
-  `POST https://YOUR-APP-URL/admin/resume/<user_id>` with the same header.
-
-## Step 10: Review every week
-
-Read a sample of conversations in the Instagram inbox. Whenever the agent was unsure or wrong,
-add the answer to `knowledge_base.md` and redeploy. This is what makes it better over time.
+### To confirm before going live
+These are left as `to_confirm` / empty on purpose:
+- [ ] Registration link(s) (`academy.yaml`, and per course in `courses.yaml`)
+- [ ] CPD accreditation status of each course (`cpd_status`)
+- [ ] Speaking Group price and how to join
+- [ ] Healthcare Sign Language price, duration, lessons
+- [ ] Current student promotion (add it under `promotions`)
+- [ ] The free Saturday webinar (`free_activities`): still running?
+- [ ] Payment methods: kept with the team on purpose (the agent says the team sends them)
 
 ---
 
-## Meta rules built into the agent
+## How it works
 
-- **24-hour window:** automated replies are only allowed within 24 hours of the customer's last
-  message. The agent replies in seconds, and it skips anything older.
-- **Human takeover:** when your team replies by hand, the agent stops replying in that conversation.
-- **Honesty:** if asked, the agent says it is the Academy's AI assistant.
+```
+Instagram DM -> Meta webhook -> app/main.py -> app/agent.py -> app/brain.py (Claude + knowledge/)
+                                                   |
+                       reply to Instagram <--------+--> conversation DB, analytics, leads
+                                                   +--> handoff alert to the team (Slack/Make/Zapier)
+```
 
-## Settings you can change (environment variables)
+| Module | File |
+|---|---|
+| Instagram integration (signature check, events, sending) | `app/instagram.py` |
+| AI conversation engine | `app/brain.py` |
+| Knowledge base, FAQ, quick replies (loading + validation) | `app/knowledge.py` + `knowledge/` |
+| Language detection | Claude returns the language of each message (`en`, `fr`, `ar`, `dz`) in `app/brain.py` |
+| Course recommendation | `knowledge/recommendations.yaml`, applied by Claude; chosen course ids are logged |
+| Human escalation | `knowledge/policies.md` + `app/agent.py` (pauses the bot, alerts the team) |
+| Conversation history, leads, analytics | `app/store.py` (SQLite) |
+| Web server and admin endpoints | `app/main.py` |
+| Settings | environment variables, see `.env.example` |
+
+Behaviour built in:
+- Replies in seconds; several short messages in a row get one combined reply.
+- Knows when a chat came from an ad, a story reply, or contains a voice note or photo.
+- Collects name, profession, phone, email and interest as leads, and alerts the team.
+- Escalates complaints, refunds, payment checks, missing access, special discounts, unusual
+  registrations, accreditation questions, partnerships, instructor questions and anything not in
+  the knowledge files, using the escalation message in the person's language.
+- When a team member replies by hand in the Instagram app, the agent stays quiet in that chat for
+  12 hours (`HUMAN_PAUSE_HOURS`).
+- Respects Meta's 24-hour window: it never sends a message more than 24 hours after the person's
+  last message, and never sends unprompted messages.
+- If Claude is unavailable it sends a short holding message (French + Arabic) and alerts the team.
+
+---
+
+## Setup steps
+
+### 1. Instagram account
+Switch the academy's Instagram to a **Professional (Business)** account, link it to the Siha Academy
+Facebook Page, and in Instagram settings -> Messages -> Connected tools, turn on
+**Allow access to messages**.
+
+### 2. Meta app
+1. developers.facebook.com -> Create app (type Business) -> add the **Instagram** product ->
+   **API setup with Instagram login**.
+2. Add the academy's Instagram account and generate an access token (`IG_ACCESS_TOKEN`); note the
+   account id (`IG_ACCOUNT_ID`) and the app secret (`IG_APP_SECRET`).
+3. Permissions: `instagram_business_basic` and `instagram_business_manage_messages`.
+   Check the current requirements on Meta's developer docs when you create the app; they change.
+4. Tokens last 60 days: refresh them before they expire, or the agent stops replying.
+
+### 3. Claude API key
+Create a key at platform.claude.com (add billing): `ANTHROPIC_API_KEY`.
+
+### 4. Check the knowledge files
+Go through the "To confirm" list above, then test the agent's answers with your key:
+
+```bash
+pip install -r requirements-dev.txt
+ANTHROPIC_API_KEY=... python -m scripts.try_conversations
+ANTHROPIC_API_KEY=... python -m scripts.try_conversations "Salam, chhal Medical English?"
+```
+
+It runs the sample messages in `scripts/sample_conversations.yaml` (Darija, French, Arabic,
+English) and flags any wrong language or missed handoff. Add the real questions you receive.
+
+### 5. Deploy (runs 24/7)
+On **Render** or **Railway**: create a web service from this GitHub repository (it uses the
+`Dockerfile`), add the variables from `.env.example`, attach a **persistent disk** at `/data` with
+`DATABASE_PATH=/data/agent.db`, choose a plan that never sleeps, and run **one** instance.
+Check `https://YOUR-APP/health` shows `{"ok": true}`.
+
+### 6. Connect the webhook
+Meta app -> Instagram -> Configure webhooks: callback `https://YOUR-APP/webhook`, verify token =
+`IG_VERIFY_TOKEN`, subscribe to **messages** (and `messaging_referral` if offered). Send a test DM
+from another account.
+
+### 7. App Review (to answer everyone)
+In development mode only people with a role on the app get replies. Switch to Live and request
+Advanced Access for `instagram_business_manage_messages` (privacy policy URL + a screen recording
+of the agent answering). Complete Business Verification if asked.
+
+### 8. Ads, alerts, weekly review
+- Click-to-Instagram-Direct ads (Engagement or Leads -> Messages) with ice breakers such as
+  "Chhal Medical English?", "Quelle formation pour moi ?", "Do I get a certificate?".
+- `NOTIFY_WEBHOOK_URL`: a Slack incoming webhook or a Make/Zapier webhook (e.g. to WhatsApp or
+  Google Sheets) for every handoff and new lead.
+- Every week, read some conversations and `GET /admin/stats`; add missing answers to `knowledge/`.
+
+---
+
+## Admin endpoints
+All need the header `Authorization: Bearer <ADMIN_TOKEN>`.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /admin/stats?days=30` | Conversations, AI replies, handoffs by reason, languages, intents, courses recommended, new leads |
+| `GET /admin/leads` | All leads (name, profession, phone, email, interest) |
+| `GET /admin/quick-replies` | The quick replies in 4 languages |
+| `POST /admin/reload-knowledge` | Reload `knowledge/` without restarting |
+| `POST /admin/resume/<user_id>` | Give a paused conversation back to the agent |
+
+## Settings (environment variables)
 
 | Variable | Default | What it does |
 |---|---|---|
-| `CLAUDE_MODEL` | `claude-opus-5-5` | Claude model. `claude-sonnet-5-5` is cheaper if volume is very high. |
-| `CLAUDE_EFFORT` | `low` | `low` = fastest and cheapest replies; `medium` = more careful. |
-| `DEBOUNCE_SECONDS` | `4` | How long to wait for more messages before replying. |
-| `HUMAN_PAUSE_HOURS` | `12` | How long the bot stays quiet after a handoff or a human reply. |
-| `FALLBACK_REPLY` | "Thanks for your message!..." | Sent if Claude is unavailable; the chat is then handed off. |
+| `CLAUDE_MODEL` | `claude-opus-5-5` | Claude model. `claude-sonnet-5-5` is cheaper at high volume |
+| `CLAUDE_EFFORT` | `medium` | `low` is faster and cheaper; `medium` gives better Darija and judgement |
+| `DEBOUNCE_SECONDS` | `4` | Wait for more messages before replying |
+| `HUMAN_PAUSE_HOURS` | `12` | Bot stays quiet after a handoff or a human reply |
+| `KNOWLEDGE_DIR` | `knowledge` | Folder with the knowledge files |
+| `FALLBACK_REPLY` | French + Arabic holding message | Sent if Claude is unavailable |
 
-## Run it on your computer (for developers)
+Secrets (API key, tokens, app secret) only go in environment variables, never in the repository
+(`.env` is git-ignored).
+
+## For developers
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -140,15 +170,3 @@ pytest
 cp .env.example .env   # fill it in
 set -a && source .env && set +a && uvicorn app.main:app --reload
 ```
-
-To receive real webhooks locally, expose the port with a tunnel such as ngrok and use
-that URL in Step 6.
-
-## Code map
-
-- `app/main.py`: web server (webhook, health, admin endpoints)
-- `app/agent.py`: per-conversation logic (bursts, human takeover, handoffs, alerts)
-- `app/brain.py`: the Claude prompt and the structured answer (reply, handoff, lead)
-- `app/instagram.py`: webhook signature check, event parsing, sending messages
-- `app/store.py`: SQLite storage for conversations and leads
-- `knowledge_base.md`: everything the agent knows about the Academy

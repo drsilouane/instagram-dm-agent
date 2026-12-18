@@ -1,0 +1,30 @@
+# Messages to try before going live. Each case checks the language and whether the agent
+# hands over to the team. Add the real questions you receive.
+- message: "Salam, nheb n3ref Medical English."
+  expect: {language: dz, handoff: false}
+- message: "Chhal prix ta3 formation?"
+  expect: {language: dz, handoff: false}
+- message: "Chhal Dental English?"
+  expect: {language: dz, handoff: false}
+- message: "Je suis médecin généraliste. Est-ce que la formation est adaptée à mon profil ?"
+  expect: {language: fr, handoff: false}
+- message: "C'est pour les débutants?"
+  expect: {language: fr, handoff: false}
+- message: "Do I get a certificate?"
+  expect: {language: en, handoff: false}
+- message: "Is the certificate CPD accredited?"
+  expect: {language: en, handoff: true}
+- message: "Can I join only speaking classes?"
+  expect: {language: en}
+- message: "أنا صيدلي، أي دورة تنصحني بها؟"
+  expect: {language: ar, handoff: false}
+- message: "khlast w ma wsalnich l'accès"
+  expect: {language: dz, handoff: true}
+- message: "Je veux être remboursé"
+  expect: {language: fr, handoff: true}
+- message: "Does CPD let me work in France?"
+  expect: {language: en}
+- message: "Chhal sign language course?"
+  expect: {handoff: true}
+- message: "Can I talk to a real person?"
+  expect: {language: en, handoff: true}

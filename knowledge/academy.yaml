@@ -1,0 +1,30 @@
+# Siha Academy: brand identity.
+# The agent speaks for the ACADEMY, never for a person's own account.
+# Edit freely. After a change, redeploy or call POST /admin/reload-knowledge.
+
+name: Siha Academy
+website: https://siha-academy.com
+learning_platform: https://app.siha-academy.com
+email: learnwithsiha@gmail.com
+instagram: https://www.instagram.com/sihaacademy/
+
+positioning: >
+  An online medical e-learning academy offering Medical English, healthcare education,
+  professional development, specialized healthcare training and future-ready healthcare skills.
+
+target_audience:
+  - Medical students
+  - Doctors
+  - Dentists
+  - Pharmacists
+  - Nurses
+  - Healthcare professionals
+  - Anyone interested in healthcare education
+
+format: >
+  Courses are online, on the learning platform (app.siha-academy.com), with 12-month access
+  for the programs that list it.
+
+# Leave empty ("") until the team confirms the exact link. The agent will never invent one:
+# when this is empty it tells the person the team will send the registration details.
+registration_link: ""

@@ -1,0 +1,103 @@
+# Siha Academy: courses, prices and current offers.
+#
+# How to edit:
+# - Change a price: edit price_da (a number, in Algerian dinars) and redeploy.
+# - Unknown details: leave them out or write "to_confirm". The agent never guesses them;
+#   it hands the question to the team instead.
+# - cpd_status: "confirmed" ONLY when the accreditation is officially confirmed.
+#   Anything else makes the agent escalate CPD questions to the team.
+# - registration_link: leave "" until you have the exact link.
+
+courses:
+  - id: medical_english_mastery
+    name: Medical English Mastery
+    flagship: true
+    price_da: 12000
+    price_note: Regular price. Student promotional price depends on current offers (see promotions).
+    includes:
+      - 16 educational units
+      - More than 30 hours of educational content
+      - 12-month access
+      - Certificate upon completion of the course requirements
+      - Telegram learning community
+    description: >
+      A comprehensive Medical English program that helps healthcare professionals improve
+      their English and communicate more confidently in medical and clinical settings.
+      It builds skills progressively, so it suits learners who are not yet advanced.
+    suitable_for: [Medical students, Doctors, Dentists, Pharmacists, Nurses, Healthcare professionals]
+    cpd_status: to_confirm
+    registration_link: ""
+
+  - id: dental_english_mastery
+    name: Dental English Mastery
+    price_da: 9900
+    price_note: Regular price.
+    includes:
+      - 9 sections
+      - 50 lessons
+      - 12-month access
+    description: >
+      A specialized English program for dental students and professionals who want to improve
+      their English communication and dental terminology.
+    suitable_for: [Dental students, Practicing dentists]
+    cpd_status: to_confirm
+    registration_link: ""
+
+  - id: pharmaceutical_english_essentials
+    name: Pharmaceutical English Essentials
+    price_da: 8900
+    price_note: Regular price.
+    description: >
+      A specialized English program for pharmacy students and professionals who want to improve
+      their pharmaceutical English.
+    suitable_for: [Pharmacy students, Pharmacists]
+    cpd_status: to_confirm
+    registration_link: ""
+
+  - id: vip_coaching
+    name: VIP Individual Coaching
+    price_da: 8900
+    price_note: Starting price, for six individual sessions.
+    description: >
+      Personalized one-to-one Medical English coaching adapted to the learner's specialty,
+      English level, learning objectives and communication needs. Good for pronunciation,
+      practicing medical conversations, presentations and conferences.
+    suitable_for: [Doctors, Any healthcare professional who wants individual sessions]
+    cpd_status: to_confirm
+    registration_link: ""
+
+  - id: speaking_group
+    name: Speaking Group
+    price_da: to_confirm
+    description: >
+      Speaking practice to improve fluency, pronunciation, confidence and medical communication.
+      People can ask to join it on its own, without buying Medical English Mastery.
+    suitable_for: [Any healthcare professional who wants to practice speaking]
+    cpd_status: to_confirm
+    registration_link: ""
+
+  - id: healthcare_sign_language
+    name: Healthcare Sign Language
+    price_da: to_confirm
+    description: >
+      Training that helps healthcare professionals communicate better with deaf and
+      hard-of-hearing patients. Its price, duration and number of lessons are not published:
+      never state them, hand those questions to the team.
+    suitable_for: [Healthcare professionals, Students]
+    cpd_status: to_confirm
+    registration_link: ""
+
+# Current promotions. Leave the list empty when there is no promotion.
+# Example:
+#   - course: medical_english_mastery
+#     offer: Student price 9,000 DA instead of 12,000 DA
+#     valid_until: 2027-01-31
+#     conditions: Valid student card required
+promotions: []
+
+# Free activities the agent can suggest to people who are not ready to buy.
+# Verify these before going live.
+free_activities:
+  - name: Free weekly Medical English webinar
+    when: Saturdays at 18:00 (Algiers time)
+    status: to_confirm

@@ -1,0 +1,18 @@
+# Which course to suggest, based on the person's profile or goal.
+# If someone has several goals, the agent explains the relevant options instead of
+# pushing the most expensive one.
+
+by_profile:
+  Medical student: [medical_english_mastery]
+  Doctor: [medical_english_mastery, vip_coaching]   # VIP if they want individual, specialty-specific work
+  Dentist or dental student: [dental_english_mastery]
+  Pharmacist or pharmacy student: [pharmaceutical_english_essentials]
+  Nurse: [medical_english_mastery]
+  Other healthcare professional: [medical_english_mastery]
+
+by_goal:
+  Improve speaking, fluency or pronunciation: [speaking_group, vip_coaching]
+  Individual lessons for my specialty: [vip_coaching]
+  Conferences or professional presentations: [vip_coaching, medical_english_mastery]
+  Communicate with deaf or hard-of-hearing patients: [healthcare_sign_language]
+  Not sure / beginner: [medical_english_mastery]
