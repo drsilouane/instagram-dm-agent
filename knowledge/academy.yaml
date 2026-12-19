@@ -25,6 +25,9 @@ format: >
   Courses are online, on the learning platform (app.siha-academy.com), with 12-month access
   for the programs that list it.
 
-# Leave empty ("") until the team confirms the exact link. The agent will never invent one:
-# when this is empty it tells the person the team will send the registration details.
-registration_link: ""
+# Where people register. The agent sends this link when someone wants to sign up.
+registration_link: https://siha-academy.com
+
+# CPD: the ACADEMY is a registered provider. This does NOT mean every course is accredited:
+# see cpd_status / cpd_note on each course in courses.yaml.
+cpd_provider: Siha Academy is registered with the CPD Standards Office (Provider #51309).

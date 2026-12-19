@@ -33,13 +33,19 @@ checked when loaded: a typo (for example a price written in words) returns a cle
 old knowledge stays active.
 
 ### To confirm before going live
-These are left as `to_confirm` / empty on purpose:
-- [ ] Registration link(s) (`academy.yaml`, and per course in `courses.yaml`)
-- [ ] CPD accreditation status of each course (`cpd_status`)
+Done:
+- [x] Registration link: https://siha-academy.com (learning platform: https://app.siha-academy.com)
+- [x] CPD: the academy is registered with the CPD Standards Office (Provider #51309); Medical English
+      Mastery is submitted for assessment, so it is NOT described as accredited yet
+- [x] Student offer: Medical English Mastery at 6,000 DA instead of 12,000 DA, limited places
+- [x] Healthcare Sign Language kept hidden (mentioned only if asked, then handed to the team)
+
+Still open (left as `to_confirm`, so the agent hands these questions to the team):
 - [ ] Speaking Group price and how to join
-- [ ] Healthcare Sign Language price, duration, lessons
-- [ ] Current student promotion (add it under `promotions`)
-- [ ] The free Saturday webinar (`free_activities`): still running?
+- [ ] Saturday webinar schedule (not mentioned until `status: confirmed`)
+- [ ] When Medical English Mastery's CPD accreditation is confirmed: set its `cpd_status: confirmed`
+      and update its `cpd_note`
+- [ ] When the promotion ends: remove it from `promotions` in `courses.yaml`
 - [ ] Payment methods: kept with the team on purpose (the agent says the team sends them)
 
 ---

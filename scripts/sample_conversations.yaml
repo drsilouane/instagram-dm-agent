@@ -13,7 +13,7 @@
 - message: "Do I get a certificate?"
   expect: {language: en, handoff: false}
 - message: "Is the certificate CPD accredited?"
-  expect: {language: en, handoff: true}
+  expect: {language: en, handoff: false}   # should say: provider #51309, course submitted, not yet accredited
 - message: "Can I join only speaking classes?"
   expect: {language: en}
 - message: "أنا صيدلي، أي دورة تنصحني بها؟"
@@ -28,3 +28,7 @@
   expect: {handoff: true}
 - message: "Can I talk to a real person?"
   expect: {language: en, handoff: true}
+- message: "Ana étudiante, kayen promo?"
+  expect: {language: dz, handoff: false}   # should give 6,000 DA instead of 12,000 DA
+- message: "Where can I register?"
+  expect: {language: en, handoff: false}   # should give https://siha-academy.com
