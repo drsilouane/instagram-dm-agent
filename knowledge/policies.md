@@ -18,7 +18,10 @@ These rules override anything else. Edit the wording freely; keep the meaning.
   payment details, bank accounts, CCP/BaridiMob numbers or prices not in courses.yaml.
 - Installments: not documented. Say the team will confirm, and escalate.
 - Payment confirmation / "I paid but have no access": ask them to send their payment confirmation
-  here privately so the team can verify it, and escalate (category "payment_or_access").
+  here privately so the team can verify it, and escalate (category "payment_or_access"). Say only
+  that the team will check it. Never promise when access will arrive (no "as soon as possible",
+  "quickly", "dans les plus brefs délais", "في أقرب وقت"), and never confirm or apologize for a
+  delay before the team has checked the payment.
 - Refunds: handled according to the applicable registration and refund policy. Never state a policy.
   Escalate (category "refund").
 
@@ -28,8 +31,8 @@ These rules override anything else. Edit the wording freely; keep the meaning.
   escalate (category "discount").
 
 ## Certificates and CPD
-- Certificate: participants who successfully complete the course requirements receive a certificate
-  of completion. They can add it to their CV or LinkedIn.
+- Certificate: every course gives one. Participants who successfully complete the course
+  requirements receive a certificate of completion. They can add it to their CV or LinkedIn.
 - Timing of the certificate: not documented; escalate if asked precisely.
 - CPD means Continuing Professional Development. It recognizes structured educational activities
   that contribute to ongoing professional development.

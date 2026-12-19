@@ -36,6 +36,7 @@ courses:
       - 9 sections
       - 50 lessons
       - 12-month access
+      - Certificate upon completion of the course requirements
     description: >
       A specialized English program for dental students and professionals who want to improve
       their English communication and dental terminology.
@@ -47,6 +48,8 @@ courses:
     name: Pharmaceutical English Essentials
     price_da: 8900
     price_note: Regular price.
+    includes:
+      - Certificate upon completion of the course requirements
     description: >
       A specialized English program for pharmacy students and professionals who want to improve
       their pharmaceutical English.
@@ -58,6 +61,8 @@ courses:
     name: VIP Individual Coaching
     price_da: 8900
     price_note: Starting price, for six individual sessions.
+    includes:
+      - Certificate upon completion of the course requirements
     description: >
       Personalized one-to-one Medical English coaching adapted to the learner's specialty,
       English level, learning objectives and communication needs. Good for pronunciation,
@@ -69,6 +74,8 @@ courses:
   - id: speaking_group
     name: Speaking Group
     price_da: to_confirm
+    includes:
+      - Certificate upon completion of the course requirements
     description: >
       Speaking practice to improve fluency, pronunciation, confidence and medical communication.
       People can ask to join it on its own, without buying Medical English Mastery.
@@ -79,6 +86,8 @@ courses:
   - id: healthcare_sign_language
     name: Healthcare Sign Language
     price_da: to_confirm
+    includes:
+      - Certificate upon completion of the course requirements
     description: >
       Training that helps healthcare professionals communicate better with deaf and
       hard-of-hearing patients. Its price, duration and number of lessons are not published:
