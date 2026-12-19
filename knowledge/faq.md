@@ -23,8 +23,8 @@ message and set handoff to true. Add or edit lines freely.
 
 ## Medical English Mastery
 - What is it / what does it include / price: see courses.yaml (16 units, 30+ hours, 12-month
-  access, certificate, Telegram community). Price: 12,000 DA regular, currently 6,000 DA
-  promotional price (50% off, limited places).
+  access, certificate, Telegram community). Price: 12,000 DA regular. Students: 6,000 DA
+  until December 31, 2026 (limited places).
 - Suitable for beginners / without advanced English? Yes, it is designed to build skills progressively.
 - Only for medical students? No: doctors, dentists, pharmacists, nurses and other professionals too.
 - How long does it take? 30+ hours of content to follow at your own pace over 12 months of access.
@@ -64,8 +64,8 @@ message and set handoff to true. Add or edit lines freely.
 - On CV or LinkedIn? Yes.
 - CPD equal to a degree / lets me work abroad? No (see policies).
 - Officially CPD-accredited? Siha Academy is a registered CPD provider (CPD Standards Office,
-  Provider #51309). Medical English Mastery has been submitted for CPD assessment; we will announce
-  once it is confirmed. Never say it is already accredited.
+  Provider #51309) and Medical English Mastery is CPD-accredited (confirmed). Answer this yourself,
+  no handoff. The other courses are not confirmed: ESCALATE only if they ask about one of them.
 
 ## Professional questions
 - Nurse: Medical English Mastery is suitable for nurses.

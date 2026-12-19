@@ -10,10 +10,10 @@ welcome:
   dz: "مرحبا بيك في Siha Academy! 👋 كيفاش نقدر نعاونك؟"
 
 course_prices:
-  en: "Medical English Mastery: 6,000 DA instead of 12,000 DA (current promotion) · Dental English Mastery: 9,900 DA · Pharmaceutical English Essentials: 8,900 DA · VIP Coaching: from 8,900 DA (6 sessions). Which one interests you?"
-  fr: "Medical English Mastery : 6 000 DA au lieu de 12 000 DA (promotion actuelle) · Dental English Mastery : 9 900 DA · Pharmaceutical English Essentials : 8 900 DA · Coaching VIP : à partir de 8 900 DA (6 séances). Laquelle vous intéresse ?"
-  ar: "Medical English Mastery: 6,000 دج بدلاً من 12,000 دج (عرض حالي) · Dental English Mastery: 9,900 دج · Pharmaceutical English Essentials: 8,900 دج · Coaching VIP: ابتداءً من 8,900 دج (6 حصص). أي دورة تهمّكم؟"
-  dz: "Medical English Mastery بـ 6,000 دج في بلاصة 12,000 دج (promo درك) · Dental English Mastery بـ 9,900 دج · Pharmaceutical English Essentials بـ 8,900 دج · Coaching VIP من 8,900 دج (6 حصص). واش هي اللي تهمك؟"
+  en: "Medical English Mastery: 12,000 DA (students: 6,000 DA until December 31) · Dental English Mastery: 9,900 DA · Pharmaceutical English Essentials: 8,900 DA · VIP Coaching: from 8,900 DA (6 sessions). Which one interests you?"
+  fr: "Medical English Mastery : 12 000 DA (étudiants : 6 000 DA jusqu'au 31 décembre) · Dental English Mastery : 9 900 DA · Pharmaceutical English Essentials : 8 900 DA · Coaching VIP : à partir de 8 900 DA (6 séances). Laquelle vous intéresse ?"
+  ar: "Medical English Mastery: 12,000 دج (للطلبة: 6,000 دج إلى غاية 31 ديسمبر) · Dental English Mastery: 9,900 دج · Pharmaceutical English Essentials: 8,900 دج · Coaching VIP: ابتداءً من 8,900 دج (6 حصص). أي دورة تهمّكم؟"
+  dz: "Medical English Mastery بـ 12,000 دج (للطلبة: 6,000 دج حتى لـ 31 ديسمبر) · Dental English Mastery بـ 9,900 دج · Pharmaceutical English Essentials بـ 8,900 دج · Coaching VIP من 8,900 دج (6 حصص). واش هي اللي تهمك؟"
 
 course_description_mastery:
   en: "Medical English Mastery is our flagship program: 16 units, 30+ hours of content, 12-month access, a certificate and a Telegram community. Would you like the price or the program?"
@@ -40,16 +40,16 @@ certificate:
   dz: "إيه! تاخذ شهادة كي تكمّل متطلبات الدورة، وتقدر تزيدها في الـCV ولا LinkedIn تاعك."
 
 cpd:
-  en: "CPD stands for Continuing Professional Development: it recognizes structured learning that supports your ongoing professional development. Siha Academy is registered with the CPD Standards Office (Provider #51309), and Medical English Mastery has been submitted for CPD assessment. CPD is not a university degree or a professional license."
-  fr: "CPD signifie Continuing Professional Development (développement professionnel continu) : il reconnaît des formations structurées qui soutiennent votre développement professionnel. Siha Academy est enregistrée auprès du CPD Standards Office (Provider #51309), et Medical English Mastery a été soumise à l'évaluation CPD. Le CPD n'est ni un diplôme universitaire ni une licence professionnelle."
-  ar: "CPD تعني التطوير المهني المستمر، وهو اعتراف بالتكوينات المنظمة التي تدعم تطويركم المهني. Siha Academy مسجلة لدى CPD Standards Office (رقم المزوّد 51309)، وقد تم تقديم Medical English Mastery لتقييم CPD. وهو لا يعادل شهادة جامعية ولا رخصة مزاولة المهنة."
-  dz: "CPD معناها Continuing Professional Development، يعني اعتراف بالتكوينات المنظمة اللي تطوّر المستوى المهني تاعك. Siha Academy مسجلة عند CPD Standards Office (Provider #51309)، وMedical English Mastery راهي في التقييم تاع CPD. ماشي شهادة جامعية وماشي رخصة باش تخدم."
+  en: "CPD stands for Continuing Professional Development: it recognizes structured learning that supports your ongoing professional development. Siha Academy is registered with the CPD Standards Office (Provider #51309), and Medical English Mastery is CPD-accredited. CPD is not a university degree or a professional license."
+  fr: "CPD signifie Continuing Professional Development (développement professionnel continu) : il reconnaît des formations structurées qui soutiennent votre développement professionnel. Siha Academy est enregistrée auprès du CPD Standards Office (Provider #51309), et Medical English Mastery est accréditée CPD. Le CPD n'est ni un diplôme universitaire ni une licence professionnelle."
+  ar: "CPD تعني التطوير المهني المستمر، وهو اعتراف بالتكوينات المنظمة التي تدعم تطويركم المهني. Siha Academy مسجلة لدى CPD Standards Office (رقم المزوّد 51309)، ودورة Medical English Mastery معتمدة من CPD. وهو لا يعادل شهادة جامعية ولا رخصة مزاولة المهنة."
+  dz: "CPD معناها Continuing Professional Development، يعني اعتراف بالتكوينات المنظمة اللي تطوّر المستوى المهني تاعك. Siha Academy مسجلة عند CPD Standards Office (Provider #51309)، وMedical English Mastery معتمدة CPD. ماشي شهادة جامعية وماشي رخصة باش تخدم."
 
 student_discount:
-  en: "Good news: Medical English Mastery is currently 6,000 DA instead of 12,000 DA (50% off), with limited places at this price. Would you like the registration link?"
-  fr: "Bonne nouvelle : Medical English Mastery est actuellement à 6 000 DA au lieu de 12 000 DA (-50 %), avec des places limitées à ce prix. Voulez-vous le lien d'inscription ?"
-  ar: "خبر سار: Medical English Mastery متوفرة حالياً بـ 6,000 دج بدلاً من 12,000 دج (تخفيض 50%)، والأماكن محدودة بهذا السعر. هل تريد رابط التسجيل؟"
-  dz: "خبر مليح: Medical English Mastery درك بـ 6,000 دج في بلاصة 12,000 دج (-50%)، والبلايص محدودة بهاد السعر. تحب نبعثلك lien التسجيل؟"
+  en: "Good news: for students, Medical English Mastery is 6,000 DA instead of 12,000 DA until December 31, with limited places. Would you like the registration link?"
+  fr: "Bonne nouvelle : pour les étudiants, Medical English Mastery est à 6 000 DA au lieu de 12 000 DA jusqu'au 31 décembre, places limitées. Voulez-vous le lien d'inscription ?"
+  ar: "خبر سار: للطلبة، Medical English Mastery بـ 6,000 دج بدلاً من 12,000 دج إلى غاية 31 ديسمبر، والأماكن محدودة. هل تريد رابط التسجيل؟"
+  dz: "خبر مليح: للطلبة، Medical English Mastery بـ 6,000 دج في بلاصة 12,000 دج حتى لـ 31 ديسمبر، والبلايص محدودة. تحب نبعثلك lien التسجيل؟"
 
 technical_support:
   en: "Sorry about that! Can you briefly describe the problem? I'll pass it to our team right away."

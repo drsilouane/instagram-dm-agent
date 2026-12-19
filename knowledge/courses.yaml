@@ -13,7 +13,7 @@ courses:
     name: Medical English Mastery
     flagship: true
     price_da: 12000
-    price_note: Regular price 12,000 DA. See promotions for the current promotional price.
+    price_note: Regular price 12,000 DA. See promotions for the student price and its end date.
     includes:
       - 16 educational units
       - More than 30 hours of educational content
@@ -25,10 +25,10 @@ courses:
       their English and communicate more confidently in medical and clinical settings.
       It builds skills progressively, so it suits learners who are not yet advanced.
     suitable_for: [Medical students, Doctors, Dentists, Pharmacists, Nurses, Healthcare professionals]
-    cpd_status: to_confirm
+    cpd_status: confirmed
     cpd_note: >
-      Submitted to the CPD Standards Office for CPD assessment. Not yet confirmed: never call it
-      CPD-accredited. Say it has been submitted for assessment and that we will announce the result.
+      CPD accreditation confirmed (CPD Standards Office): you may say this course is CPD-accredited.
+      This applies to Medical English Mastery only, not to the other courses.
     registration_link: https://siha-academy.com
 
   - id: dental_english_mastery
@@ -109,10 +109,12 @@ courses:
 #     conditions: Valid student card required
 promotions:
   - course: medical_english_mastery
-    offer: Promotional price 6,000 DA instead of 12,000 DA (50% off)
+    offer: Student price 6,000 DA instead of 12,000 DA (50% off)
+    valid_until: 2026-12-31   # last day, included
     conditions: >
-      Student offer. Limited places at this price (mention it once, factually, never as pressure).
-      If someone asks whether they qualify (e.g. not a student) or how long it lasts, hand it to the team.
+      For students, until December 31, 2026. Limited places at this price. Mention these facts once,
+      never as pressure. Always say it is a student price: everyone else pays 12,000 DA.
+      If someone who is not a student asks for it, hand it to the team.
 
 # Free activities the agent can suggest to people who are not ready to buy.
 # Verify these before going live.

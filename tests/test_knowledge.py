@@ -1,9 +1,13 @@
+import asyncio
 import shutil
+from datetime import date, datetime
+from types import SimpleNamespace
 
 import pytest
 
-from app.brain import Brain, decision_schema
+from app.brain import ALGIERS, Brain, decision_schema, today_note
 from app.knowledge import KnowledgeError, load_knowledge
+from app.store import Message
 
 
 def test_real_knowledge_loads_with_the_academy_prices():
@@ -14,9 +18,10 @@ def test_real_knowledge_loads_with_the_academy_prices():
     assert prices["pharmaceutical_english_essentials"] == 8900
     assert prices["vip_coaching"] == 8900
     assert prices["healthcare_sign_language"] == "to_confirm"
-    # Nothing is claimed as CPD-accredited until the team confirms it.
-    assert all(c["cpd_status"] != "confirmed" for c in k.courses)
+    # Only courses the team has confirmed are claimed as CPD-accredited.
+    assert [c["id"] for c in k.courses if c["cpd_status"] == "confirmed"] == ["medical_english_mastery"]
     assert k.promotions[0]["course"] == "medical_english_mastery" and "6,000 DA" in k.promotions[0]["offer"]
+    assert k.promotions[0]["valid_until"] == date(2026, 12, 31)
     assert k.academy["registration_link"] == "https://siha-academy.com"
 
 
@@ -27,6 +32,20 @@ def test_system_prompt_contains_every_file_and_is_stable():
     for marker in ("12000", "learnwithsiha@gmail.com", "Darija", "بكل سرور", "Telegram"):
         assert marker in prompt
     assert prompt == Brain(client=None, model="m", effort="medium", knowledge=k).system_prompt()
+
+
+def test_agent_is_told_todays_date_so_promotions_can_end():
+    assert "2027-01-01" in today_note(datetime(2027, 1, 1, tzinfo=ALGIERS))
+    sent = {}
+
+    async def create(**kwargs):
+        sent.update(kwargs)
+        return SimpleNamespace(stop_reason="refusal", content=[])
+
+    client = SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(create=create)))
+    brain = Brain(client=client, model="m", effort="medium", knowledge=load_knowledge("knowledge"))
+    asyncio.run(brain.decide([Message("user", "Chhal?", 0, "user")]))
+    assert sent["system"] == brain.system_prompt() + today_note()
 
 
 def test_schema_limits_recommendations_to_real_courses():

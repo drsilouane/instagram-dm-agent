@@ -9,6 +9,7 @@ come from this single call, which keeps replies fast.
 import json
 import logging
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 import anthropic
@@ -156,6 +157,18 @@ Lead: fill every detail the person has shared anywhere in the conversation (empt
 === END OF KNOWLEDGE FILES ==="""
 
 
+ALGIERS = timezone(timedelta(hours=1))  # no daylight saving time
+
+
+def today_note(now: datetime | None = None) -> str:
+    """Tells the agent the date, so promotions stop after their valid_until day."""
+    now = now or datetime.now(ALGIERS)
+    return (
+        f"\n\nTODAY'S DATE (Algiers): {now:%Y-%m-%d}. Never offer a promotion whose valid_until is "
+        "before today."
+    )
+
+
 def build_messages(history: list[Message]) -> list[dict]:
     """Turns stored history into alternating user/assistant turns that start with the user."""
     turns: list[dict] = []
@@ -203,7 +216,7 @@ class Brain:
             response = await self.client.beta.messages.create(
                 model=self.model,
                 max_tokens=4000,
-                system=self._system,
+                system=self._system + today_note(),  # changes once a day, so caching still works
                 messages=messages,
                 cache_control={"type": "ephemeral"},
                 output_config={

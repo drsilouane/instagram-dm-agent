@@ -36,16 +36,17 @@ old knowledge stays active.
 Done:
 - [x] Registration link: https://siha-academy.com (learning platform: https://app.siha-academy.com)
 - [x] CPD: the academy is registered with the CPD Standards Office (Provider #51309); Medical English
-      Mastery is submitted for assessment, so it is NOT described as accredited yet
-- [x] Student offer: Medical English Mastery at 6,000 DA instead of 12,000 DA, limited places
+      Mastery's accreditation is confirmed, the other courses' is not
+- [x] Student offer: Medical English Mastery at 6,000 DA instead of 12,000 DA, limited places,
+      until December 31, 2026 (the agent stops offering it after that date)
 - [x] Healthcare Sign Language kept hidden (mentioned only if asked, then handed to the team)
 
 Still open (left as `to_confirm`, so the agent hands these questions to the team):
 - [ ] Speaking Group price and how to join
 - [ ] Saturday webinar schedule (not mentioned until `status: confirmed`)
-- [ ] When Medical English Mastery's CPD accreditation is confirmed: set its `cpd_status: confirmed`
-      and update its `cpd_note`
-- [ ] When the promotion ends: remove it from `promotions` in `courses.yaml`
+- [ ] When another course's CPD accreditation is confirmed: set its `cpd_status: confirmed`
+- [ ] After December 31, 2026: remove the promotion from `promotions` in `courses.yaml`, and the
+      student price from `faq.md` and `quick_replies.yaml`
 - [ ] Payment methods: kept with the team on purpose (the agent says the team sends them)
 
 ---
