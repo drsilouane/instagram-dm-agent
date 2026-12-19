@@ -13,7 +13,7 @@ courses:
     name: Medical English Mastery
     flagship: true
     price_da: 12000
-    price_note: Regular price. Student promotional price depends on current offers (see promotions).
+    price_note: Regular price 12,000 DA. See promotions for the current promotional price.
     includes:
       - 16 educational units
       - More than 30 hours of educational content
@@ -26,7 +26,10 @@ courses:
       It builds skills progressively, so it suits learners who are not yet advanced.
     suitable_for: [Medical students, Doctors, Dentists, Pharmacists, Nurses, Healthcare professionals]
     cpd_status: to_confirm
-    registration_link: ""
+    cpd_note: >
+      Submitted to the CPD Standards Office for CPD assessment. Not yet confirmed: never call it
+      CPD-accredited. Say it has been submitted for assessment and that we will announce the result.
+    registration_link: https://siha-academy.com
 
   - id: dental_english_mastery
     name: Dental English Mastery
@@ -41,7 +44,7 @@ courses:
       their English communication and dental terminology.
     suitable_for: [Dental students, Practicing dentists]
     cpd_status: to_confirm
-    registration_link: ""
+    registration_link: https://siha-academy.com
 
   - id: pharmaceutical_english_essentials
     name: Pharmaceutical English Essentials
@@ -52,7 +55,7 @@ courses:
       their pharmaceutical English.
     suitable_for: [Pharmacy students, Pharmacists]
     cpd_status: to_confirm
-    registration_link: ""
+    registration_link: https://siha-academy.com
 
   - id: vip_coaching
     name: VIP Individual Coaching
@@ -64,7 +67,7 @@ courses:
       practicing medical conversations, presentations and conferences.
     suitable_for: [Doctors, Any healthcare professional who wants individual sessions]
     cpd_status: to_confirm
-    registration_link: ""
+    registration_link: https://siha-academy.com
 
   - id: speaking_group
     name: Speaking Group
@@ -74,18 +77,20 @@ courses:
       People can ask to join it on its own, without buying Medical English Mastery.
     suitable_for: [Any healthcare professional who wants to practice speaking]
     cpd_status: to_confirm
-    registration_link: ""
+    registration_link: https://siha-academy.com
 
   - id: healthcare_sign_language
     name: Healthcare Sign Language
     price_da: to_confirm
+    hidden: true
     description: >
       Training that helps healthcare professionals communicate better with deaf and
-      hard-of-hearing patients. Its price, duration and number of lessons are not published:
-      never state them, hand those questions to the team.
+      hard-of-hearing patients. HIDDEN FOR NOW: its price, duration and lessons are being updated.
+      Do not mention or recommend it unless the person asks about sign language; then say it is
+      being updated and hand the question to the team.
     suitable_for: [Healthcare professionals, Students]
     cpd_status: to_confirm
-    registration_link: ""
+    registration_link: https://siha-academy.com
 
 # Current promotions. Leave the list empty when there is no promotion.
 # Example:
@@ -93,11 +98,16 @@ courses:
 #     offer: Student price 9,000 DA instead of 12,000 DA
 #     valid_until: 2027-01-31
 #     conditions: Valid student card required
-promotions: []
+promotions:
+  - course: medical_english_mastery
+    offer: Promotional price 6,000 DA instead of 12,000 DA (50% off)
+    conditions: >
+      Student offer. Limited places at this price (mention it once, factually, never as pressure).
+      If someone asks whether they qualify (e.g. not a student) or how long it lasts, hand it to the team.
 
 # Free activities the agent can suggest to people who are not ready to buy.
 # Verify these before going live.
 free_activities:
   - name: Free weekly Medical English webinar
-    when: Saturdays at 18:00 (Algiers time)
-    status: to_confirm
+    when: Saturdays (18:00 Algiers time needs confirmation; the current schedule is not confirmed)
+    status: to_confirm   # do not mention until this says confirmed

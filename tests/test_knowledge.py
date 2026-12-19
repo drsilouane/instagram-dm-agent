@@ -16,6 +16,8 @@ def test_real_knowledge_loads_with_the_academy_prices():
     assert prices["healthcare_sign_language"] == "to_confirm"
     # Nothing is claimed as CPD-accredited until the team confirms it.
     assert all(c["cpd_status"] != "confirmed" for c in k.courses)
+    assert k.promotions[0]["course"] == "medical_english_mastery" and "6,000 DA" in k.promotions[0]["offer"]
+    assert k.academy["registration_link"] == "https://siha-academy.com"
 
 
 def test_system_prompt_contains_every_file_and_is_stable():
@@ -39,7 +41,7 @@ def test_schema_limits_recommendations_to_real_courses():
         ("courses.yaml", "cpd_status: to_confirm", "cpd_status: yes", "cpd_status"),
         ("recommendations.yaml", "[dental_english_mastery]", "[dental_course]", "unknown course"),
         ("quick_replies.yaml", '  dz: "مرحبا بيك', '  xx: "مرحبا بيك', "welcome"),
-        ("courses.yaml", "promotions: []", "promotions:\n  - course: nope\n    offer: x", "unknown course"),
+        ("courses.yaml", "  - course: medical_english_mastery\n    offer:", "  - course: nope\n    offer:", "unknown course"),
     ],
 )
 def test_mistakes_in_knowledge_files_give_clear_errors(tmp_path, file, find, replace, error):

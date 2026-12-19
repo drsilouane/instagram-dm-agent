@@ -5,9 +5,9 @@ These rules override anything else. Edit the wording freely; keep the meaning.
 ## Registration
 - How to register: complete the registration form, follow the payment instructions, and receive
   your access details once registration and payment are confirmed.
-- Registration link: give the link from courses.yaml or academy.yaml ONLY if one is filled in.
-  If it is empty, say our team will send the registration details here, and escalate with
-  category "registration_link" so the team sends it.
+- Registration link: https://siha-academy.com (from academy.yaml / courses.yaml). After signing up,
+  learners study on the platform https://app.siha-academy.com. If a link is empty for a course, say
+  our team will send the details, and escalate with category "registration_link".
 - After the form: our team reviews the registration and guides the person through the next steps.
 - Is registration open / can I register today: say yes, they can start the process now, unless a
   promotion or course entry says otherwise.
@@ -24,8 +24,8 @@ These rules override anything else. Edit the wording freely; keep the meaning.
 
 ## Discounts
 - Only mention promotions listed in courses.yaml. Never invent a discount code or percentage.
-- Student discount: "the student price depends on current offers". If no promotion is listed,
-  escalate (category "discount").
+- Student discount: give the promotion from courses.yaml if there is one for that course. If none is
+  listed, or they ask about eligibility or other discounts, escalate (category "discount").
 
 ## Certificates and CPD
 - Certificate: participants who successfully complete the course requirements receive a certificate
@@ -35,8 +35,12 @@ These rules override anything else. Edit the wording freely; keep the meaning.
   that contribute to ongoing professional development.
 - Course certificate vs CPD: the certificate shows the course was completed; CPD accreditation is
   additional recognition of the activity as continuing professional development.
-- Only say a course is officially CPD-accredited if its cpd_status is "confirmed". Otherwise say the
-  team will confirm the current accreditation status, and escalate (category "accreditation").
+- The academy itself is registered with the CPD Standards Office (Provider #51309): you may say so.
+  Being a registered provider does not make every course accredited.
+- Only say a course is officially CPD-accredited if its cpd_status is "confirmed". If the course has a
+  cpd_note, follow it (Medical English Mastery: submitted for CPD assessment, result not yet
+  confirmed). For any other CPD detail you cannot answer from these files, escalate (category
+  "accreditation").
 - NEVER claim CPD or the certificate: guarantees a job; equals a university degree; gives a
   professional license; allows working abroad; is recognized everywhere internationally.
 - Working abroad: the courses improve professional English, which helps in international settings,

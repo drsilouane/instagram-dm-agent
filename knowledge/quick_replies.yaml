@@ -10,10 +10,10 @@ welcome:
   dz: "مرحبا بيك في Siha Academy! 👋 كيفاش نقدر نعاونك؟"
 
 course_prices:
-  en: "Medical English Mastery: 12,000 DA · Dental English Mastery: 9,900 DA · Pharmaceutical English Essentials: 8,900 DA · VIP Coaching: from 8,900 DA (6 sessions). Which one interests you?"
-  fr: "Medical English Mastery : 12 000 DA · Dental English Mastery : 9 900 DA · Pharmaceutical English Essentials : 8 900 DA · Coaching VIP : à partir de 8 900 DA (6 séances). Laquelle vous intéresse ?"
-  ar: "Medical English Mastery: 12,000 دج · Dental English Mastery: 9,900 دج · Pharmaceutical English Essentials: 8,900 دج · Coaching VIP: ابتداءً من 8,900 دج (6 حصص). أي دورة تهمّكم؟"
-  dz: "Medical English Mastery بـ 12,000 دج · Dental English Mastery بـ 9,900 دج · Pharmaceutical English Essentials بـ 8,900 دج · Coaching VIP من 8,900 دج (6 حصص). واش هي اللي تهمك؟"
+  en: "Medical English Mastery: 6,000 DA instead of 12,000 DA (current promotion) · Dental English Mastery: 9,900 DA · Pharmaceutical English Essentials: 8,900 DA · VIP Coaching: from 8,900 DA (6 sessions). Which one interests you?"
+  fr: "Medical English Mastery : 6 000 DA au lieu de 12 000 DA (promotion actuelle) · Dental English Mastery : 9 900 DA · Pharmaceutical English Essentials : 8 900 DA · Coaching VIP : à partir de 8 900 DA (6 séances). Laquelle vous intéresse ?"
+  ar: "Medical English Mastery: 6,000 دج بدلاً من 12,000 دج (عرض حالي) · Dental English Mastery: 9,900 دج · Pharmaceutical English Essentials: 8,900 دج · Coaching VIP: ابتداءً من 8,900 دج (6 حصص). أي دورة تهمّكم؟"
+  dz: "Medical English Mastery بـ 6,000 دج في بلاصة 12,000 دج (promo درك) · Dental English Mastery بـ 9,900 دج · Pharmaceutical English Essentials بـ 8,900 دج · Coaching VIP من 8,900 دج (6 حصص). واش هي اللي تهمك؟"
 
 course_description_mastery:
   en: "Medical English Mastery is our flagship program: 16 units, 30+ hours of content, 12-month access, a certificate and a Telegram community. Would you like the price or the program?"
@@ -22,10 +22,10 @@ course_description_mastery:
   dz: "Medical English Mastery هو التكوين الرئيسي تاعنا: 16 وحدة، أكثر من 30 ساعة محتوى، accès لمدة 12 شهر، شهادة وgroupe Telegram. تحب تعرف السعر ولا البرنامج؟"
 
 registration:
-  en: "To register: fill in the registration form, follow the payment instructions, and you'll receive your access once everything is confirmed. Shall our team send you the details?"
-  fr: "Pour vous inscrire : remplissez le formulaire, suivez les instructions de paiement, et vous recevrez vos accès une fois tout confirmé. Voulez-vous que notre équipe vous envoie les détails ?"
-  ar: "للتسجيل: املأ استمارة التسجيل، واتبع تعليمات الدفع، وستتلقى بيانات الدخول بعد تأكيد التسجيل والدفع. هل تريد أن يرسل لك فريقنا التفاصيل؟"
-  dz: "باش تسجل: عمّر الاستمارة، تبّع تعليمات الدفع، ومن بعد ما يتأكد كلش يوصلك الـaccès. تحب الفريق يبعثلك التفاصيل؟"
+  en: "To register, go to https://siha-academy.com, fill in the registration form and follow the payment instructions. You'll receive your access to the platform once everything is confirmed."
+  fr: "Pour vous inscrire, allez sur https://siha-academy.com, remplissez le formulaire et suivez les instructions de paiement. Vous recevrez vos accès à la plateforme une fois tout confirmé."
+  ar: "للتسجيل، ادخل إلى https://siha-academy.com واملأ استمارة التسجيل واتبع تعليمات الدفع. ستتلقى بيانات الدخول إلى المنصة بعد تأكيد التسجيل والدفع."
+  dz: "باش تسجل، روح لـ https://siha-academy.com، عمّر الاستمارة وتبّع تعليمات الدفع. كي يتأكد كلش يوصلك الـaccès للمنصة."
 
 payment_instructions:
   en: "Our team will send you the available payment methods and instructions. Once you've paid, just send your confirmation here privately so we can verify it."
@@ -40,16 +40,16 @@ certificate:
   dz: "إيه! تاخذ شهادة كي تكمّل متطلبات الدورة، وتقدر تزيدها في الـCV ولا LinkedIn تاعك."
 
 cpd:
-  en: "CPD stands for Continuing Professional Development: it recognizes structured educational activities that contribute to your ongoing professional development. It's different from a university degree or a professional license."
-  fr: "CPD signifie Continuing Professional Development (développement professionnel continu) : il reconnaît des activités éducatives structurées qui contribuent à votre développement professionnel. Ce n'est ni un diplôme universitaire ni une licence professionnelle."
-  ar: "CPD تعني التطوير المهني المستمر، وهو اعتراف بالأنشطة التعليمية المنظمة التي تساهم في تطويركم المهني. وهو يختلف عن الشهادة الجامعية أو رخصة مزاولة المهنة."
-  dz: "CPD معناها Continuing Professional Development، يعني اعتراف بالتكوينات المنظمة اللي تزيد في المستوى المهني تاعك. ماشي شهادة جامعية وماشي رخصة باش تخدم."
+  en: "CPD stands for Continuing Professional Development: it recognizes structured learning that supports your ongoing professional development. Siha Academy is registered with the CPD Standards Office (Provider #51309), and Medical English Mastery has been submitted for CPD assessment. CPD is not a university degree or a professional license."
+  fr: "CPD signifie Continuing Professional Development (développement professionnel continu) : il reconnaît des formations structurées qui soutiennent votre développement professionnel. Siha Academy est enregistrée auprès du CPD Standards Office (Provider #51309), et Medical English Mastery a été soumise à l'évaluation CPD. Le CPD n'est ni un diplôme universitaire ni une licence professionnelle."
+  ar: "CPD تعني التطوير المهني المستمر، وهو اعتراف بالتكوينات المنظمة التي تدعم تطويركم المهني. Siha Academy مسجلة لدى CPD Standards Office (رقم المزوّد 51309)، وقد تم تقديم Medical English Mastery لتقييم CPD. وهو لا يعادل شهادة جامعية ولا رخصة مزاولة المهنة."
+  dz: "CPD معناها Continuing Professional Development، يعني اعتراف بالتكوينات المنظمة اللي تطوّر المستوى المهني تاعك. Siha Academy مسجلة عند CPD Standards Office (Provider #51309)، وMedical English Mastery راهي في التقييم تاع CPD. ماشي شهادة جامعية وماشي رخصة باش تخدم."
 
 student_discount:
-  en: "The student price depends on current offers. Let me check with our team so they can give you the exact price."
-  fr: "Le tarif étudiant dépend des offres en cours. Je vérifie avec notre équipe pour qu'elle vous donne le prix exact."
-  ar: "سعر الطلبة يختلف حسب العروض الحالية. سأتحقق مع فريقنا ليعطيكم السعر الدقيق."
-  dz: "سعر الطلبة يتبدّل حسب العروض اللي كاينة. نسقسي الفريق ويعطيوك السعر بالضبط."
+  en: "Good news: Medical English Mastery is currently 6,000 DA instead of 12,000 DA (50% off), with limited places at this price. Would you like the registration link?"
+  fr: "Bonne nouvelle : Medical English Mastery est actuellement à 6 000 DA au lieu de 12 000 DA (-50 %), avec des places limitées à ce prix. Voulez-vous le lien d'inscription ?"
+  ar: "خبر سار: Medical English Mastery متوفرة حالياً بـ 6,000 دج بدلاً من 12,000 دج (تخفيض 50%)، والأماكن محدودة بهذا السعر. هل تريد رابط التسجيل؟"
+  dz: "خبر مليح: Medical English Mastery درك بـ 6,000 دج في بلاصة 12,000 دج (-50%)، والبلايص محدودة بهاد السعر. تحب نبعثلك lien التسجيل؟"
 
 technical_support:
   en: "Sorry about that! Can you briefly describe the problem? I'll pass it to our team right away."

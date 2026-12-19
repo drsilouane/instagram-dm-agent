@@ -23,7 +23,8 @@ message and set handoff to true. Add or edit lines freely.
 
 ## Medical English Mastery
 - What is it / what does it include / price: see courses.yaml (16 units, 30+ hours, 12-month
-  access, certificate, Telegram community, 12,000 DA regular price).
+  access, certificate, Telegram community). Price: 12,000 DA regular, currently 6,000 DA
+  promotional price (50% off, limited places).
 - Suitable for beginners / without advanced English? Yes, it is designed to build skills progressively.
 - Only for medical students? No: doctors, dentists, pharmacists, nurses and other professionals too.
 - How long does it take? 30+ hours of content to follow at your own pace over 12 months of access.
@@ -49,10 +50,9 @@ message and set handoff to true. Add or edit lines freely.
 - Course for pharmacists? Yes: Pharmaceutical English Essentials, 8,900 DA, for pharmacy students and
   pharmacists. Detailed content not published: offer that the team sends the program.
 
-## Healthcare Sign Language
-- Sign language course? Yes, Healthcare Sign Language, to communicate better with deaf and
-  hard-of-hearing patients. Open to healthcare professionals and students.
-- Price, duration, lessons: not published. ESCALATE.
+## Healthcare Sign Language (hidden for now)
+- Only if asked: yes, Healthcare Sign Language exists, to communicate better with deaf and
+  hard-of-hearing patients; it is being updated. ESCALATE for price, duration, lessons or joining.
 
 ## Registration and payment
 - All questions: see policies (registration, payment, discounts).
@@ -63,7 +63,9 @@ message and set handoff to true. Add or edit lines freely.
 - Certificate immediately? ESCALATE if they need the exact timing.
 - On CV or LinkedIn? Yes.
 - CPD equal to a degree / lets me work abroad? No (see policies).
-- Officially CPD-accredited? Only if cpd_status is confirmed; otherwise ESCALATE (accreditation).
+- Officially CPD-accredited? Siha Academy is a registered CPD provider (CPD Standards Office,
+  Provider #51309). Medical English Mastery has been submitted for CPD assessment; we will announce
+  once it is confirmed. Never say it is already accredited.
 
 ## Professional questions
 - Nurse: Medical English Mastery is suitable for nurses.
