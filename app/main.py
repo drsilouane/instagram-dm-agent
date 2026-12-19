@@ -11,7 +11,7 @@ from fastapi.responses import PlainTextResponse
 from .agent import Agent
 from .brain import Brain
 from .config import Settings
-from .instagram import InstagramClient, parse_events, verify_signature
+from .instagram import InstagramClient, parse_events, signature_problem, verify_signature
 from .knowledge import KnowledgeError, load_knowledge
 from .store import Store
 
@@ -71,6 +71,7 @@ def create_app(settings: Settings | None = None, agent: Agent | None = None) -> 
     async def receive(request: Request, x_hub_signature_256: str | None = Header(None)):
         body = await request.body()
         if not verify_signature(settings.app_secret, body, x_hub_signature_256):
+            log.warning("Webhook refused: %s", signature_problem(settings.app_secret, body, x_hub_signature_256))
             raise HTTPException(status_code=401, detail="Bad signature")
         try:
             payload = json.loads(body)

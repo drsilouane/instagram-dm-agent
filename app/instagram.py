@@ -2,6 +2,7 @@
 
 import hashlib
 import hmac
+import re
 from dataclasses import dataclass
 
 import httpx
@@ -15,6 +16,19 @@ def verify_signature(app_secret: str, body: bytes, header: str | None) -> bool:
         return False
     expected = hmac.new(app_secret.encode(), body, hashlib.sha256).hexdigest()
     return hmac.compare_digest(expected, header.removeprefix("sha256="))
+
+
+def signature_problem(app_secret: str, body: bytes, header: str | None) -> str:
+    """Why a signature was refused, for the logs. Never includes the secret or the message."""
+    if not app_secret:
+        return "IG_APP_SECRET is empty"
+    if not re.fullmatch(r"[0-9a-f]{32}", app_secret):
+        return f"IG_APP_SECRET does not look like a Meta app secret (32 characters 0-9 a-f); it has {len(app_secret)} characters"
+    if not header:
+        return "the request has no X-Hub-Signature-256 header, so it may not come from Meta"
+    if not header.startswith("sha256="):
+        return "the X-Hub-Signature-256 header has an unexpected format"
+    return f"IG_APP_SECRET has the right format but is not the secret that signed this request ({len(body)} bytes)"
 
 
 @dataclass

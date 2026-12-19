@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from app.agent import Agent
 from app.brain import Decision, Lead, build_messages
 from app.config import Settings
-from app.instagram import IncomingMessage, parse_events, split_text, verify_signature
+from app.instagram import IncomingMessage, parse_events, signature_problem, split_text, verify_signature
 from app.main import create_app
 from app.knowledge import load_knowledge
 from app.store import Message, Store
@@ -201,6 +201,17 @@ def test_signature():
     assert verify_signature("secret", body, sig)
     assert not verify_signature("secret", body, "sha256=bad")
     assert not verify_signature("secret", body, None)
+
+
+def test_signature_problem_never_shows_the_secret():
+    good = "0123456789abcdef" * 2
+    assert "empty" in signature_problem("", b"x", "sha256=bad")
+    assert "no X-Hub-Signature-256" in signature_problem(good, b"x", None)
+    assert "unexpected format" in signature_problem(good, b"x", "md5=bad")
+    assert "right format" in signature_problem(good, b"x", "sha256=bad")
+    wrong = signature_problem("EAAtoken", b"x", "sha256=bad")
+    assert "8 characters" in wrong and "EAAtoken" not in wrong
+    assert good not in signature_problem(good, b"x", "sha256=bad")
 
 
 def test_webhook_endpoints():
