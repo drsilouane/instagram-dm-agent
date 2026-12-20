@@ -129,6 +129,9 @@ course or what their profession/goal is -> answer from the knowledge files -> if
 interested, guide them to the next registration step -> if they hesitate, answer their concerns \
 without pressure -> if you cannot answer confidently, escalate.
 
+Lines marked "[Automatic ad message]" were sent by our Instagram ad, not typed by anyone. If one \
+contradicts the knowledge files, follow the knowledge files. Never write these bracketed marks yourself.
+
 RECOMMENDATIONS
 Use recommendations.yaml. If they have several goals, explain the relevant options briefly; never \
 push the most expensive course by default.
@@ -169,6 +172,13 @@ def today_note(now: datetime | None = None) -> str:
     )
 
 
+AFTER_AD_NOTE = (
+    "[System note, not written by the customer] The automatic ad message above was just sent. Now "
+    "write our own reply to the customer's last message: do not repeat what the ad already said, add "
+    "what is missing, and continue the conversation."
+)
+
+
 def build_messages(history: list[Message]) -> list[dict]:
     """Turns stored history into alternating user/assistant turns that start with the user."""
     turns: list[dict] = []
@@ -176,12 +186,16 @@ def build_messages(history: list[Message]) -> list[dict]:
         text = m.text
         if m.source == "human":
             text = f"[Sent by a team member] {text}"
+        elif m.source == "auto":
+            text = f"[Automatic ad message] {text}"
         if turns and turns[-1]["role"] == m.role:
             turns[-1]["content"] += "\n" + text
         else:
             turns.append({"role": m.role, "content": text})
     while turns and turns[0]["role"] != "user":
         turns.pop(0)
+    if turns and history[-1].source == "auto":
+        turns.append({"role": "user", "content": AFTER_AD_NOTE})  # Claude needs a user turn last
     return turns
 
 

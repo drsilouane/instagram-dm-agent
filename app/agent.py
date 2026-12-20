@@ -8,11 +8,13 @@ import httpx
 
 from .brain import Brain, Decision
 from .instagram import IncomingMessage, InstagramClient, split_text
-from .store import Store
+from .store import Message, Store
 
 log = logging.getLogger(__name__)
 
 REPLY_WINDOW_SECONDS = 24 * 3600  # Instagram only allows automated replies within 24h
+AUTO_REPLY_SECONDS = 5  # a reply this soon after the customer's message was not typed by a person
+AUTO_BURST_SECONDS = 2
 
 
 class Agent:
@@ -59,10 +61,31 @@ class Agent:
     def _handle_echo(self, msg: IncomingMessage) -> None:
         if self.store.is_bot_sent(msg.mid) or (msg.user_id, msg.text.strip()) in self._outgoing:
             return
+        previous = self.store.history(msg.user_id, 2)
+        if self._is_automatic(previous):
+            # Kept in the history so the agent does not repeat it, but nobody took over.
+            if self.store.add_message(msg.user_id, "assistant", "auto", msg.text, msg.mid):
+                log.info("Automatic ad reply to %s; agent stays on", msg.user_id)
+                if len(previous) == 1 and previous[0].source == "human":
+                    self.store.resume(msg.user_id)  # the greeting's first message looked human
+            return
         # Not sent by the bot, so a team member replied from the Instagram app: step back.
         if self.store.add_message(msg.user_id, "assistant", "human", msg.text, msg.mid):
             self.store.pause(msg.user_id, self.human_pause_hours)
             log.info("Team member replied to %s; agent paused", msg.user_id)
+
+    def _is_automatic(self, previous: list[Message]) -> bool:
+        """Instagram ads answer by themselves, within a second or two: too fast for a person.
+
+        `previous` holds the last two messages of the chat, before the one being checked.
+        """
+        if not previous:
+            return False
+        last, age = previous[-1], time.time() - previous[-1].created_at
+        if last.source in ("user", "auto"):
+            return age < AUTO_REPLY_SECONDS
+        # A new chat that opens with a burst from our side is an ad greeting in several parts.
+        return len(previous) == 1 and last.source == "human" and age < AUTO_BURST_SECONDS
 
     # ------------------------------------------------------------------ worker
     async def _run(self, user_id: str) -> None:
@@ -73,13 +96,15 @@ class Agent:
                 if self.store.is_paused(user_id):
                     return
                 history = self.store.history(user_id, self.history_limit)
-                if not history or history[-1].role != "user":
+                # An ad's automatic reply does not count as an answer: the customer still gets ours.
+                last = next((m for m in reversed(history) if m.source != "auto"), None)
+                if last is None or last.role != "user":
                     return
-                if time.time() - history[-1].created_at > REPLY_WINDOW_SECONDS:
+                if time.time() - last.created_at > REPLY_WINDOW_SECONDS:
                     return
                 await self.instagram.typing(user_id)
                 decision = await self.brain.decide(history)
-                await self._act(user_id, decision, history[-1].text)
+                await self._act(user_id, decision, last.text)
         except Exception:
             log.exception("Failed to answer %s", user_id)
         finally:

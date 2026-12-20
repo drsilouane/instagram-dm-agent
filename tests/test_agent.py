@@ -121,6 +121,58 @@ def test_human_reply_pauses_agent_but_bot_echo_does_not():
     assert len(agent.instagram.sent) == 1  # nothing sent after the human took over
 
 
+def age_messages(agent, seconds):
+    """Pretends everything stored so far happened earlier."""
+    with agent.store._db:
+        agent.store._db.execute("UPDATE messages SET created_at = created_at - ?", (seconds,))
+
+
+def test_ad_auto_reply_does_not_pause_the_agent():
+    async def run():
+        agent = make_agent()
+        agent.handle(msg("What are the prices?", "m1"))
+        agent.handle(msg("Automatic answer 1", "ad-1", echo=True))
+        agent.handle(msg("Automatic answer 2", "ad-2", echo=True))
+        await agent.drain()
+        assert len(agent.instagram.sent) == 1  # our reply comes on top of the ad's
+        sent = build_messages(agent.brain.calls[0])
+        assert sent[-1]["role"] == "user" and "System note" in sent[-1]["content"]
+        assert not agent.store.is_paused("u1")
+        age_messages(agent, 60)
+        agent.handle(msg("And is there a certificate?", "m2"))
+        await agent.drain()
+        assert len(agent.instagram.sent) == 2
+        age_messages(agent, 60)
+        agent.handle(msg("Hello, it's Sara", "human-1", echo=True))
+        assert agent.store.is_paused("u1")  # a real person still takes over
+
+    asyncio.run(run())
+
+
+def test_ad_greeting_in_several_parts_does_not_pause_a_new_chat():
+    async def run():
+        agent = make_agent()
+        for i in range(6):
+            agent.handle(msg(f"Greeting part {i}", f"ad-{i}", echo=True))
+        assert not agent.store.is_paused("u1")
+        agent.handle(msg("Salam, chhal?", "m1"))
+        await agent.drain()
+        assert len(agent.instagram.sent) == 1
+
+    asyncio.run(run())
+
+
+def test_slow_reply_is_a_team_member():
+    async def run():
+        agent = make_agent()
+        agent.store.add_message("u1", "user", "user", "hi", "m1")
+        age_messages(agent, 10)
+        agent.handle(msg("Hello, it's Sara", "human-1", echo=True))
+        assert agent.store.is_paused("u1")
+
+    asyncio.run(run())
+
+
 def test_handoff_pauses_and_notifies():
     d = decision(
         reply="I'll ask the team to help you with your refund.", handoff=True, category="refund",

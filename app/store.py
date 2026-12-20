@@ -11,7 +11,7 @@ class Message:
     role: str  # "user" or "assistant"
     text: str
     created_at: float
-    source: str  # "user", "bot" or "human"
+    source: str  # "user", "bot", "human" or "auto" (automatic reply of an ad)
 
 
 class Store:
