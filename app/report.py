@@ -86,10 +86,10 @@ def build_facts(store: Store, since: float, now: float) -> tuple[str, dict]:
     return facts, numbers
 
 
-def send_email(address: str, password: str, subject: str, body: str) -> None:
+def send_email(address: str, password: str, subject: str, body: str, to: str = "") -> None:
     msg = EmailMessage()
     msg["From"] = f"Siha Academy agent <{address}>"
-    msg["To"] = address
+    msg["To"] = to or address
     msg["Subject"] = subject
     msg.set_content(body)
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
@@ -98,9 +98,11 @@ def send_email(address: str, password: str, subject: str, body: str) -> None:
 
 
 class Reporter:
-    def __init__(self, store: Store, brain: Brain, address: str, password: str, report_time: str = "21:30"):
+    def __init__(self, store: Store, brain: Brain, address: str, password: str, report_time: str = "21:30",
+                 send_to: str = ""):
         self.store, self.brain = store, brain
         self.address, self.password, self.report_time = address, password, report_time
+        self.send_to = send_to
 
     async def loop(self) -> None:
         """Runs for the life of the server."""
@@ -136,7 +138,7 @@ class Reporter:
                           f"day at {self.report_time}.\n\n") + report
             subject = (f"Instagram agent report {day:%d/%m}: {numbers['People who wrote']} people, "
                        f"{numbers['Replies sent by the agent']} replies")
-            await asyncio.to_thread(send_email, self.address, self.password, subject, report)
+            await asyncio.to_thread(send_email, self.address, self.password, subject, report, self.send_to)
         except smtplib.SMTPAuthenticationError:
             log.error("Gmail refused the report login: check REPORT_EMAIL and REPORT_EMAIL_PASSWORD")
             self.store.set_value(LAST_SENT_KEY, day.date().isoformat())  # do not retry all night

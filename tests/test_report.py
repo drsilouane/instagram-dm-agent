@@ -52,7 +52,7 @@ def test_first_run_sends_a_report_by_email_once(monkeypatch):
     reporter = Reporter(store, brain, "owner@example.com", "app-password")
 
     assert asyncio.run(reporter.send_once(first=True))
-    address, password, subject, body = sent[0]
+    address, password, subject, body, to = sent[0]
     assert address == "owner@example.com" and "1 people" in subject
     assert "first report" in body and "All good today." in body
     assert store.get_value(LAST_SENT_KEY) == datetime.now(ALGIERS).date().isoformat()
@@ -64,6 +64,14 @@ def test_numbers_are_still_sent_when_the_ai_fails(monkeypatch):
     reporter = Reporter(Store(":memory:"), ReportBrain(text=""), "owner@example.com", "pw")
     asyncio.run(reporter.send_once())
     assert "could not write the analysis" in sent[0][3] and "People who wrote: 0" in sent[0][3]
+
+
+def test_report_can_go_to_another_address(monkeypatch):
+    sent = []
+    monkeypatch.setattr(report, "send_email", lambda *args: sent.append(args))
+    reporter = Reporter(Store(":memory:"), ReportBrain(), "sender@gmail.com", "pw", send_to="boss@example.com")
+    asyncio.run(reporter.send_once())
+    assert sent[0][0] == "sender@gmail.com" and sent[0][4] == "boss@example.com"
 
 
 def test_report_is_off_without_email_settings(monkeypatch):

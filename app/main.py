@@ -50,7 +50,8 @@ def create_app(settings: Settings | None = None, agent: Agent | None = None) -> 
         app.state.agent = agent or build_agent(settings)
         follow_ups = asyncio.create_task(app.state.agent.follow_up_loop())
         reporter = Reporter(app.state.agent.store, app.state.agent.brain, settings.report_email,
-                            settings.report_email_password, settings.report_time)
+                            settings.report_email_password, settings.report_time,
+                            send_to=settings.report_to)
         reports = asyncio.create_task(reporter.loop())
         yield
         follow_ups.cancel()

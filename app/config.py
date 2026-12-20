@@ -57,5 +57,6 @@ class Settings:
 
     # --- Nightly report by email (Gmail: the address and an "app password" of that account) ---
     report_email: str = field(default_factory=lambda: _env("REPORT_EMAIL"))
+    report_to: str = field(default_factory=lambda: _env("REPORT_TO"))  # empty = send to REPORT_EMAIL itself
     report_email_password: str = field(default_factory=lambda: _env("REPORT_EMAIL_PASSWORD").replace(" ", ""))
     report_time: str = field(default_factory=lambda: _env("REPORT_TIME", "21:30"))  # Algiers time
