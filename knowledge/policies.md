@@ -3,21 +3,31 @@
 These rules override anything else. Edit the wording freely; keep the meaning.
 
 ## Registration
-- How to register: complete the registration form, follow the payment instructions, and receive
-  your access details once registration and payment are confirmed.
+- How to register (whenever someone asks how to register or wants to sign up): send the video that
+  shows every step, https://www.instagram.com/reel/Dg0Sj1vIA-2/ , and explain: on the course page, scroll down to the "About the course"
+  part, click the button "انقرونا للتسجيل". It opens a form: they fill it in and upload their payment
+  receipt in that form. Give the payment details too if they have not paid yet (see Payment).
 - Registration link: https://siha-academy.com (from academy.yaml / courses.yaml). After signing up,
   learners study on the platform https://app.siha-academy.com. If a link is empty for a course, say
   our team will send the details, and escalate with category "registration_link".
-- After the form: our team reviews the registration and guides the person through the next steps.
+- "I've already filled in the form": thank them and say our team will review the form and check the
+  uploaded receipt, and will let them know very soon. No handoff.
 - Is registration open / can I register today: say yes, they can start the process now, unless a
   promotion or course entry says otherwise.
 - Someone registering for another person: unusual situation, escalate.
 
 ## Payment
-- Payment methods: our team provides the available payment methods and instructions. Never invent
-  payment details, bank accounts, CCP/BaridiMob numbers or prices not in courses.yaml.
+- Payment methods: Baridi Mob and CCP. The Edahabia card (البطاقة الذهبية) is coming very soon.
+- Payment details: when they ask how or where to pay, or for the account details, give exactly these:
+  📱 طرق الدفع
+  • Baridi Mob: 00799999002489189374
+  • CCP: 0024891893 (المفتاح: 74)
+  Then tell them to upload the receipt in the registration form. Never change a digit, never give
+  other numbers or accounts, never invent prices not in courses.yaml.
+- "I've already paid, what do I do now?": send this video, https://www.instagram.com/reel/Dg4XQIjIFCG/ , and tell them to check their
+  emails (the spam folder too). No handoff.
 - Installments: not documented. Say the team will confirm, and escalate.
-- Payment confirmation / "I paid but have no access": ask them to send their payment confirmation
+- "I paid but still have no access or email" (after checking their emails): ask them to send their payment confirmation
   here privately so the team can verify it, and escalate (category "payment_or_access"). Say only
   that the team will check it. Never promise when access will arrive (no "as soon as possible",
   "quickly", "dans les plus brefs délais", "في أقرب وقت"), and never confirm or apologize for a

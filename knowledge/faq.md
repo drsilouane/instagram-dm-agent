@@ -10,7 +10,7 @@ message and set handoff to true. Add or edit lines freely.
 - Who can register? Medical students, doctors, dentists, pharmacists, nurses, other healthcare
   professionals and anyone interested in healthcare education.
 - Are the courses online? Yes, fully online on our learning platform.
-- How can I register? See policies: registration.
+- How can I register? See policies: registration (send the registration video).
 - How can I contact you? Here on Instagram, or by email at learnwithsiha@gmail.com.
 - Can I see the course program? Give the course's includes and description. For the detailed
   program, offer that the team sends it (ESCALATE with category registration_link if they want it).

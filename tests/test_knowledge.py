@@ -61,6 +61,13 @@ def test_days_left_are_counted_for_the_agent():
     assert "left" not in today_note(datetime(2027, 1, 1, tzinfo=ALGIERS), offers)
 
 
+def test_registration_and_payment_details_are_exact():
+    text = load_knowledge("knowledge").reference_text()
+    for exact in ("https://www.instagram.com/reel/Dg0Sj1vIA-2/", "https://www.instagram.com/reel/Dg4XQIjIFCG/",
+                  "انقرونا للتسجيل", "00799999002489189374", "0024891893", "المفتاح: 74"):
+        assert exact in text
+
+
 def test_schema_limits_recommendations_to_real_courses():
     schema = decision_schema(["a", "b"])
     assert schema["properties"]["recommended_courses"]["items"]["enum"] == ["a", "b"]

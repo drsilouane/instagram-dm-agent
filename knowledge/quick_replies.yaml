@@ -22,16 +22,16 @@ course_description_mastery:
   dz: "Medical English Mastery هو التكوين الرئيسي تاعنا: 16 وحدة، أكثر من 30 ساعة محتوى، accès لمدة 12 شهر، شهادة وgroupe Telegram. تحب تعرف السعر ولا البرنامج؟"
 
 registration:
-  en: "To register, go to https://siha-academy.com, fill in the registration form and follow the payment instructions. You'll receive your access to the platform once everything is confirmed."
-  fr: "Pour vous inscrire, allez sur https://siha-academy.com, remplissez le formulaire et suivez les instructions de paiement. Vous recevrez vos accès à la plateforme une fois tout confirmé."
-  ar: "للتسجيل، ادخل إلى https://siha-academy.com واملأ استمارة التسجيل واتبع تعليمات الدفع. ستتلقى بيانات الدخول إلى المنصة بعد تأكيد التسجيل والدفع."
-  dz: "باش تسجل، روح لـ https://siha-academy.com، عمّر الاستمارة وتبّع تعليمات الدفع. كي يتأكد كلش يوصلك الـaccès للمنصة."
+  en: "Here is a short video showing every step: https://www.instagram.com/reel/Dg0Sj1vIA-2/ On the course page, scroll down to \"About the course\" and click \"انقرونا للتسجيل\". A form opens: fill it in and upload your payment receipt there."
+  fr: "Voici une courte vidéo qui montre chaque étape : https://www.instagram.com/reel/Dg0Sj1vIA-2/ Sur la page du cours, descendez jusqu'à « About the course » et cliquez sur « انقرونا للتسجيل ». Un formulaire s'ouvre : remplissez-le et téléversez-y votre reçu de paiement."
+  ar: "إليكم فيديو قصير يشرح كل الخطوات: https://www.instagram.com/reel/Dg0Sj1vIA-2/ في صفحة الدورة، انزلوا إلى قسم \"About the course\" واضغطوا على \"انقرونا للتسجيل\". ستفتح استمارة: املؤوها وارفعوا فيها وصل الدفع."
+  dz: "هاك فيديو قصير يوريلك كل الخطوات: https://www.instagram.com/reel/Dg0Sj1vIA-2/ في صفحة الدورة، هبط لـ \"About the course\" واضغط على \"انقرونا للتسجيل\". تتحلّك استمارة: عمّرها وحط فيها وصل الدفع."
 
 payment_instructions:
-  en: "Our team will send you the available payment methods and instructions. Once you've paid, just send your confirmation here privately so we can verify it."
-  fr: "Notre équipe vous enverra les moyens de paiement disponibles et les instructions. Après le paiement, envoyez-nous simplement la confirmation ici en privé pour vérification."
-  ar: "سيرسل لكم فريقنا طرق الدفع المتاحة والتعليمات. بعد الدفع، أرسلوا لنا إثبات الدفع هنا في رسالة خاصة للتحقق منه."
-  dz: "الفريق تاعنا يبعثلك طرق الدفع والتعليمات. كي تخلّص، بعثلنا الـconfirmation هنا في الخاص باش نتحققو."
+  en: "📱 Payment methods • Baridi Mob: 00799999002489189374 • CCP: 0024891893 (key: 74). The Edahabia card is coming very soon. After paying, upload your receipt in the registration form."
+  fr: "📱 Moyens de paiement • Baridi Mob : 00799999002489189374 • CCP : 0024891893 (clé : 74). La carte Edahabia arrive très bientôt. Après le paiement, téléversez votre reçu dans le formulaire d'inscription."
+  ar: "📱 طرق الدفع • Baridi Mob: 00799999002489189374 • CCP: 0024891893 (المفتاح: 74). البطاقة الذهبية قريباً جداً. بعد الدفع، ارفعوا وصل الدفع في استمارة التسجيل."
+  dz: "📱 طرق الدفع • Baridi Mob: 00799999002489189374 • CCP: 0024891893 (المفتاح: 74). البطاقة الذهبية جاية قريب بزاف. كي تخلّص، حط الوصل في استمارة التسجيل."
 
 certificate:
   en: "Yes! You receive a certificate once you complete the course requirements. You can add it to your CV or LinkedIn."
@@ -74,3 +74,15 @@ human_support:
   fr: "Je serais ravi de vous aider ! Je vais transmettre votre demande à notre équipe afin qu'elle puisse vous apporter une réponse précise."
   ar: "يسعدنا مساعدتكم! سأقوم بتحويل استفساركم إلى فريقنا للحصول على إجابة دقيقة."
   dz: "بكل سرور! نبعث استفسارك للفريق تاعنا باش يعطوك إجابة دقيقة."
+
+form_done:
+  en: "Thank you! Our team will review your form and check the receipt you uploaded, and we'll let you know very soon."
+  fr: "Merci ! Notre équipe va vérifier votre formulaire et le reçu que vous avez téléversé, et nous vous tiendrons informé(e) très bientôt."
+  ar: "شكراً لكم! سيراجع فريقنا الاستمارة ووصل الدفع الذي رفعتموه، وسنعلمكم قريباً جداً."
+  dz: "يعطيك الصحة! الفريق تاعنا يراجع الاستمارة والوصل اللي حطيتو، ونخبروك قريب بزاف."
+
+already_paid:
+  en: "Great! Watch this short video for the next step: https://www.instagram.com/reel/Dg4XQIjIFCG/ Please check your emails, including the spam folder."
+  fr: "Parfait ! Regardez cette courte vidéo pour la suite : https://www.instagram.com/reel/Dg4XQIjIFCG/ Vérifiez vos e-mails, y compris le dossier spam."
+  ar: "ممتاز! شاهدوا هذا الفيديو القصير للخطوة التالية: https://www.instagram.com/reel/Dg4XQIjIFCG/ تفقدوا بريدكم الإلكتروني، بما في ذلك مجلد الرسائل غير المرغوب فيها."
+  dz: "مليح! شوف هاد الفيديو القصير باش تعرف واش تدير: https://www.instagram.com/reel/Dg4XQIjIFCG/ شوف الإيمايلات تاعك، حتى الـspam."
