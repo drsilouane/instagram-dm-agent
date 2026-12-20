@@ -36,6 +36,8 @@ message and set handoff to true. Add or edit lines freely.
 
 ## Speaking and VIP coaching
 - Speaking classes? Yes, the Speaking Group (fluency, pronunciation, confidence, medical communication).
+- Speaking in Medical English Mastery? Yes: 4 speaking sessions are offered FREE with the course,
+  nothing extra to pay. They take place after the student finishes the course.
 - Speaking without the full course? Yes, they can ask to join the Speaking Group on its own.
   Price not published: ESCALATE so the team gives the details.
 - Private lessons / individual lessons for my specialty? Yes, VIP Individual Coaching, from 8,900 DA
