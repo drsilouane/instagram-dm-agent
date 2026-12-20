@@ -9,7 +9,7 @@ come from this single call, which keeps replies fast.
 import json
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Literal
 
 import anthropic
@@ -164,12 +164,18 @@ Lead: fill every detail the person has shared anywhere in the conversation (empt
 ALGIERS = timezone(timedelta(hours=1))  # no daylight saving time
 
 
-def today_note(now: datetime | None = None) -> str:
-    """Tells the agent the date, so promotions stop after their valid_until day."""
+def today_note(now: datetime | None = None, promotions: list[dict] = ()) -> str:
+    """Tells the agent the date and the days left, so promotions stop after their valid_until day."""
     now = now or datetime.now(ALGIERS)
+    left = ""
+    for day in sorted({p["valid_until"] for p in promotions if isinstance(p.get("valid_until"), date)}):
+        days = (day - now.date()).days
+        if days >= 0:
+            when = f"{days} day{'s' if days > 1 else ''} left" if days else "today is the LAST day"
+            left += f" Promotions valid until {day}: {when}."
     return (
         f"\n\nTODAY'S DATE (Algiers): {now:%Y-%m-%d}. Never offer a promotion whose valid_until is "
-        "before today."
+        f"before today.{left}"
     )
 
 
@@ -259,7 +265,7 @@ class Brain:
                 system=[
                     {"type": "text", "text": self._system,
                      "cache_control": {"type": "ephemeral", "ttl": "1h"}},
-                    {"type": "text", "text": today_note()},
+                    {"type": "text", "text": today_note(promotions=self.knowledge.promotions)},
                 ],
                 messages=messages,
                 cache_control={"type": "ephemeral"},

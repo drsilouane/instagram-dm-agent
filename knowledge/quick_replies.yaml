@@ -10,10 +10,10 @@ welcome:
   dz: "مرحبا بيك في Siha Academy! 👋 كيفاش نقدر نعاونك؟"
 
 course_prices:
-  en: "Medical English Mastery: 12,000 DA (students: 6,000 DA until December 31) · Dental English Mastery: 9,900 DA · Pharmaceutical English Essentials: 8,900 DA · VIP Coaching: from 8,900 DA (6 sessions). Which one interests you?"
-  fr: "Medical English Mastery : 12 000 DA (étudiants : 6 000 DA jusqu'au 31 décembre) · Dental English Mastery : 9 900 DA · Pharmaceutical English Essentials : 8 900 DA · Coaching VIP : à partir de 8 900 DA (6 séances). Laquelle vous intéresse ?"
-  ar: "Medical English Mastery: 12,000 دج (للطلبة: 6,000 دج إلى غاية 31 ديسمبر) · Dental English Mastery: 9,900 دج · Pharmaceutical English Essentials: 8,900 دج · Coaching VIP: ابتداءً من 8,900 دج (6 حصص). أي دورة تهمّكم؟"
-  dz: "Medical English Mastery بـ 12,000 دج (للطلبة: 6,000 دج حتى لـ 31 ديسمبر) · Dental English Mastery بـ 9,900 دج · Pharmaceutical English Essentials بـ 8,900 دج · Coaching VIP من 8,900 دج (6 حصص). واش هي اللي تهمك؟"
+  en: "🎉 50% off until December 31, limited places! Medical English Mastery: 6,000 DA instead of 12,000 · Dental English Mastery: 4,950 DA instead of 9,900 · Pharmaceutical English Essentials: 4,450 DA instead of 8,900. VIP Coaching: from 8,900 DA (6 sessions). Which one interests you?"
+  fr: "🎉 -50 % jusqu'au 31 décembre, places limitées ! Medical English Mastery : 6 000 DA au lieu de 12 000 · Dental English Mastery : 4 950 DA au lieu de 9 900 · Pharmaceutical English Essentials : 4 450 DA au lieu de 8 900. Coaching VIP : à partir de 8 900 DA (6 séances). Laquelle vous intéresse ?"
+  ar: "🎉 تخفيض 50% إلى غاية 31 ديسمبر والأماكن محدودة! Medical English Mastery: 6,000 دج بدلاً من 12,000 · Dental English Mastery: 4,950 دج بدلاً من 9,900 · Pharmaceutical English Essentials: 4,450 دج بدلاً من 8,900. Coaching VIP: ابتداءً من 8,900 دج (6 حصص). أي دورة تهمّكم؟"
+  dz: "🎉 كاين تخفيض 50% حتى لـ 31 ديسمبر والبلايص محدودة! Medical English Mastery بـ 6,000 دج في بلاصة 12,000 · Dental English Mastery بـ 4,950 دج في بلاصة 9,900 · Pharmaceutical English Essentials بـ 4,450 دج في بلاصة 8,900. Coaching VIP من 8,900 دج (6 حصص). واش هي اللي تهمك؟"
 
 course_description_mastery:
   en: "Medical English Mastery is our flagship program: 16 units, 30+ hours of content, 12-month access, a certificate and a Telegram community. Would you like the price or the program?"
@@ -45,11 +45,11 @@ cpd:
   ar: "CPD تعني التطوير المهني المستمر، وهو اعتراف بالتكوينات المنظمة التي تدعم تطويركم المهني. Siha Academy مسجلة لدى CPD Standards Office (رقم المزوّد 51309)، ودورة Medical English Mastery معتمدة من CPD. وهو لا يعادل شهادة جامعية ولا رخصة مزاولة المهنة."
   dz: "CPD معناها Continuing Professional Development، يعني اعتراف بالتكوينات المنظمة اللي تطوّر المستوى المهني تاعك. Siha Academy مسجلة عند CPD Standards Office (Provider #51309)، وMedical English Mastery معتمدة CPD. ماشي شهادة جامعية وماشي رخصة باش تخدم."
 
-student_discount:
-  en: "Good news: for students, Medical English Mastery is 6,000 DA instead of 12,000 DA until December 31, with limited places. Would you like the registration link?"
-  fr: "Bonne nouvelle : pour les étudiants, Medical English Mastery est à 6 000 DA au lieu de 12 000 DA jusqu'au 31 décembre, places limitées. Voulez-vous le lien d'inscription ?"
-  ar: "خبر سار: للطلبة، Medical English Mastery بـ 6,000 دج بدلاً من 12,000 دج إلى غاية 31 ديسمبر، والأماكن محدودة. هل تريد رابط التسجيل؟"
-  dz: "خبر مليح: للطلبة، Medical English Mastery بـ 6,000 دج في بلاصة 12,000 دج حتى لـ 31 ديسمبر، والبلايص محدودة. تحب نبعثلك lien التسجيل؟"
+current_offer:
+  en: "Good news: Medical English Mastery is 50% off for everyone, 6,000 DA instead of 12,000 DA. It ends on December 31 and places are limited. Would you like the registration link?"
+  fr: "Bonne nouvelle : Medical English Mastery est à -50 % pour tout le monde, 6 000 DA au lieu de 12 000 DA. L'offre se termine le 31 décembre et les places sont limitées. Voulez-vous le lien d'inscription ?"
+  ar: "خبر سار: تخفيض 50% للجميع على Medical English Mastery، بـ 6,000 دج بدلاً من 12,000 دج. ينتهي العرض يوم 31 ديسمبر والأماكن محدودة. هل تريد رابط التسجيل؟"
+  dz: "خبر مليح: كاين تخفيض 50% للناس كامل على Medical English Mastery، بـ 6,000 دج في بلاصة 12,000 دج. العرض يخلاص نهار 31 ديسمبر والبلايص محدودة. تحب نبعثلك lien التسجيل؟"
 
 technical_support:
   en: "Sorry about that! Can you briefly describe the problem? I'll pass it to our team right away."

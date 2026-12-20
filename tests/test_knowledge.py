@@ -20,8 +20,11 @@ def test_real_knowledge_loads_with_the_academy_prices():
     assert prices["healthcare_sign_language"] == "to_confirm"
     # Only courses the team has confirmed are claimed as CPD-accredited.
     assert [c["id"] for c in k.courses if c["cpd_status"] == "confirmed"] == ["medical_english_mastery"]
-    assert k.promotions[0]["course"] == "medical_english_mastery" and "6,000 DA" in k.promotions[0]["offer"]
-    assert k.promotions[0]["valid_until"] == date(2026, 12, 31)
+    offers = {p["course"]: p["offer"] for p in k.promotions}
+    assert set(offers) == {"medical_english_mastery", "dental_english_mastery", "pharmaceutical_english_essentials"}
+    for course, offer in offers.items():  # each offer is really half of the regular price
+        assert f"{prices[course] // 2:,} DA instead of {prices[course]:,} DA" in offer
+    assert {p["valid_until"] for p in k.promotions} == {date(2026, 12, 31)}
     assert k.academy["registration_link"] == "https://siha-academy.com"
 
 
@@ -45,8 +48,17 @@ def test_agent_is_told_todays_date_so_promotions_can_end():
     client = SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(create=create)))
     brain = Brain(client=client, model="m", effort="medium", knowledge=load_knowledge("knowledge"))
     asyncio.run(brain.decide([Message("user", "Chhal?", 0, "user")]))
-    assert [b["text"] for b in sent["system"]] == [brain.system_prompt(), today_note()]
+    assert [b["text"] for b in sent["system"]] == [
+        brain.system_prompt(), today_note(promotions=brain.knowledge.promotions)]
     assert "cache_control" in sent["system"][0]  # shared by all customers, keeps the cost low
+
+
+def test_days_left_are_counted_for_the_agent():
+    offers = load_knowledge("knowledge").promotions
+    assert "11 days left" in today_note(datetime(2026, 12, 20, 23, tzinfo=ALGIERS), offers)
+    assert "1 day left" in today_note(datetime(2026, 12, 30, tzinfo=ALGIERS), offers)
+    assert "LAST day" in today_note(datetime(2026, 12, 31, 12, tzinfo=ALGIERS), offers)
+    assert "left" not in today_note(datetime(2027, 1, 1, tzinfo=ALGIERS), offers)
 
 
 def test_schema_limits_recommendations_to_real_courses():

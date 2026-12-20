@@ -46,7 +46,7 @@ Still open (left as `to_confirm`, so the agent hands these questions to the team
 - [ ] Saturday webinar schedule (not mentioned until `status: confirmed`)
 - [ ] When another course's CPD accreditation is confirmed: set its `cpd_status: confirmed`
 - [ ] After December 31, 2026: remove the promotion from `promotions` in `courses.yaml`, and the
-      student price from `faq.md` and `quick_replies.yaml`
+      50% offer from `faq.md` and `quick_replies.yaml`
 - [ ] Payment methods: kept with the team on purpose (the agent says the team sends them)
 
 ---

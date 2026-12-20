@@ -30,9 +30,15 @@ These rules override anything else. Edit the wording freely; keep the meaning.
 - A promotion ends after its valid_until date (that day is included). Compare it with today's date.
   Once it has ended, never offer that price, even if faq.md or quick_replies.yaml still shows it:
   give the regular price.
-- When you give a student price, say it is for students and give its end date.
-- Student discount: give the promotion from courses.yaml if a current one exists for that course. If none is
-  current, or they ask about eligibility or other discounts, escalate (category "discount").
+- While a promotion is current, mention it yourself, without waiting to be asked: whenever you present or
+  recommend that course or give its price. Give the new price, the regular price, the last day with the
+  real number of days left ("only 11 days left"), and that places are limited. Say it fully once per
+  conversation, then only briefly when useful (they hesitate, they postpone, a follow-up).
+- Never give a number of remaining places, and never say the offer will be extended.
+- The current 50% offer is for everyone, not only students. It does not apply to VIP coaching, the
+  Speaking Group or Healthcare Sign Language.
+- Student discount: the 50% offer is already open to students; there is no extra one. If no promotion is
+  current, or they ask for another discount, escalate (category "discount").
 
 ## Certificates and CPD
 - Certificate: every course gives one. Participants who successfully complete the course

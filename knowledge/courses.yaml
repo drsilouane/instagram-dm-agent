@@ -13,7 +13,7 @@ courses:
     name: Medical English Mastery
     flagship: true
     price_da: 12000
-    price_note: Regular price 12,000 DA. See promotions for the student price and its end date.
+    price_note: Regular price. See promotions for the current offer and its end date.
     includes:
       - 16 educational units
       - More than 30 hours of educational content
@@ -34,7 +34,7 @@ courses:
   - id: dental_english_mastery
     name: Dental English Mastery
     price_da: 9900
-    price_note: Regular price.
+    price_note: Regular price. See promotions for the current offer and its end date.
     includes:
       - 9 sections
       - 50 lessons
@@ -50,7 +50,7 @@ courses:
   - id: pharmaceutical_english_essentials
     name: Pharmaceutical English Essentials
     price_da: 8900
-    price_note: Regular price.
+    price_note: Regular price. See promotions for the current offer and its end date.
     includes:
       - Certificate upon completion of the course requirements
     description: >
@@ -107,14 +107,21 @@ courses:
 #     offer: Student price 9,000 DA instead of 12,000 DA
 #     valid_until: 2027-01-31
 #     conditions: Valid student card required
+# The 50% offer is for EVERYONE (students and professionals). VIP coaching, the Speaking Group and
+# Healthcare Sign Language are not included.
 promotions:
   - course: medical_english_mastery
-    offer: Student price 6,000 DA instead of 12,000 DA (50% off)
+    offer: 6,000 DA instead of 12,000 DA (50% off)
     valid_until: 2026-12-31   # last day, included
-    conditions: >
-      For students, until December 31, 2026. Limited places at this price. Mention these facts once,
-      never as pressure. Always say it is a student price: everyone else pays 12,000 DA.
-      If someone who is not a student asks for it, hand it to the team.
+    conditions: For everyone. Limited places at this price.
+  - course: dental_english_mastery
+    offer: 4,950 DA instead of 9,900 DA (50% off)
+    valid_until: 2026-12-31
+    conditions: For everyone. Limited places at this price.
+  - course: pharmaceutical_english_essentials
+    offer: 4,450 DA instead of 8,900 DA (50% off)
+    valid_until: 2026-12-31
+    conditions: For everyone. Limited places at this price.
 
 # Free activities the agent can suggest to people who are not ready to buy.
 # Verify these before going live.
