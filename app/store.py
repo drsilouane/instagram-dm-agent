@@ -65,6 +65,10 @@ class Store:
                     after_id INTEGER NOT NULL,  -- the customer message these follow-ups belong to
                     steps INTEGER NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS settings (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS bot_sent (
                     mid TEXT PRIMARY KEY,
                     created_at REAL NOT NULL
@@ -225,12 +229,48 @@ class Store:
                 "handoffs": count("SELECT COUNT(*) FROM events WHERE created_at>=? AND kind='handoff'"),
                 "follow_ups": count("SELECT COUNT(*) FROM events WHERE created_at>=? AND kind='follow_up'"),
                 "ai_failures": count("SELECT COUNT(*) FROM events WHERE created_at>=? AND kind='ai_failure'"),
+                "send_errors": count("SELECT COUNT(*) FROM events WHERE created_at>=? AND kind='error'"),
                 "new_leads": count("SELECT COUNT(*) FROM leads WHERE updated_at>=?"),
                 "languages": group("language", "reply"),
                 "intents": group("intent", "reply"),
                 "courses_recommended": group("course", "recommendation"),
                 "handoff_reasons": group("category", "handoff"),
             }
+
+    # ---------- nightly report ----------
+    def get_value(self, key: str) -> str:
+        with self._lock:
+            row = self._db.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+        return row[0] if row else ""
+
+    def set_value(self, key: str, value: str) -> None:
+        with self._lock, self._db:
+            self._db.execute(
+                "INSERT INTO settings(key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                (key, value),
+            )
+
+    def chats_since(self, since: float) -> dict[str, list[Message]]:
+        """Every message of the chats that had activity since `since`, oldest first."""
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT user_id, role, text, created_at, source FROM messages WHERE created_at>=? ORDER BY id",
+                (since,),
+            ).fetchall()
+        chats: dict[str, list[Message]] = {}
+        for r in rows:
+            chats.setdefault(r["user_id"], []).append(Message(r["role"], r["text"], r["created_at"], r["source"]))
+        return chats
+
+    def stage_counts(self, since: float) -> dict[str, int]:
+        """How many different people reached each step, as they told the agent."""
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT category, COUNT(DISTINCT user_id) FROM events WHERE kind='stage' AND created_at>=? "
+                "GROUP BY category",
+                (since,),
+            ).fetchall()
+        return {r[0]: r[1] for r in rows}
 
     def leads(self) -> list[dict]:
         with self._lock:

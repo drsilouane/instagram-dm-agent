@@ -111,6 +111,7 @@ class Agent:
                 await self._act(user_id, decision, last.text)
         except Exception:
             log.exception("Failed to answer %s", user_id)
+            self.store.log_event(user_id, "error")
         finally:
             self._workers.pop(user_id, None)
 
@@ -126,6 +127,8 @@ class Agent:
             if not reply:
                 reply = self.fallback_reply
             self.store.log_event(user_id, "reply", language=decision.language, intent=decision.intent)
+            if decision.stage != "none":
+                self.store.log_event(user_id, "stage", category=decision.stage)
             for course in decision.recommended_courses:
                 self.store.log_event(user_id, "recommendation", course=course)
             lead = decision.lead

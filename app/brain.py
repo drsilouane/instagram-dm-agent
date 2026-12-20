@@ -25,6 +25,7 @@ Intent = Literal[
     "greeting", "general_info", "course_details", "pricing", "registration", "payment",
     "certification", "recommendation", "technical_support", "complaint", "human_request", "other",
 ]
+Stage = Literal["none", "wants_to_register", "filled_form", "paid"]
 EscalationCategory = Literal[
     "none", "complaint", "refund", "payment_or_access", "discount", "registration_unusual",
     "registration_link", "accreditation", "partnership", "instructor", "testimonials",
@@ -49,6 +50,7 @@ class Decision(BaseModel):
     escalation_category: EscalationCategory
     handoff_reason: str
     lead: Lead
+    stage: Stage = "none"
 
 
 def decision_schema(course_ids: list[str]) -> dict:
@@ -71,6 +73,13 @@ def decision_schema(course_ids: list[str]) -> dict:
             "handoff": {"type": "boolean", "description": "True when the human team must take over."},
             "escalation_category": {"type": "string", "enum": list(EscalationCategory.__args__)},
             "handoff_reason": {"type": "string", "description": "One line for the team, empty if no handoff."},
+            "stage": {
+                "type": "string",
+                "enum": list(Stage.__args__),
+                "description": "Furthest registration step the person has told us about in this conversation: "
+                "wants_to_register (asked how to register or said they want to), filled_form (said they "
+                "filled in the registration form), paid (said they paid). none otherwise.",
+            },
             "lead": {
                 "type": "object",
                 "description": "Details the person shared anywhere in the conversation. Empty string when unknown.",
@@ -87,7 +96,7 @@ def decision_schema(course_ids: list[str]) -> dict:
         },
         "required": [
             "reply", "language", "intent", "recommended_courses", "handoff",
-            "escalation_category", "handoff_reason", "lead",
+            "escalation_category", "handoff_reason", "lead", "stage",
         ],
         "additionalProperties": False,
     }
@@ -159,6 +168,26 @@ Lead: fill every detail the person has shared anywhere in the conversation (empt
 === KNOWLEDGE FILES (written by the academy team) ===
 {knowledge}
 === END OF KNOWLEDGE FILES ==="""
+
+
+REPORT_INSTRUCTIONS = """You write the nightly report of Siha Academy's Instagram DM agent for the \
+academy's owner. The owner is not technical, is busy, and reads it on a phone. You get today's numbers \
+and today's conversations (customer messages, the agent's replies, the team's manual replies).
+
+Write plain text (no markdown symbols such as # or **), in simple English, short sentences, this order:
+1. TODAY IN NUMBERS: copy the numbers given, one per line, with a plain-words label.
+2. WHAT IS NOT WORKING: the real problems you see, most important first, each with one example \
+(the customer's words, short). Look for: wrong or invented answers, answers that ignore the question, \
+replies in the wrong language, customers left without an answer, people the agent passed to the team, \
+questions the agent could not answer because a fact is missing, repeated objections, customers lost \
+after a price or payment step, technical errors. If nothing is wrong, say so in one line.
+3. WHAT TO DO: at most 5 concrete actions for the owner (for example: "add the price of X", "answer \
+these 2 people yourself").
+4. PEOPLE TO ANSWER YOURSELF: customers who wait for the team, with their first words, if any.
+
+Be honest: never invent a number or a problem. The agent cannot see the website: registrations and \
+payments are only what customers wrote in the chat. Customer ids are not names: write "a customer". \
+Keep the whole report under 400 words."""
 
 
 ALGIERS = timezone(timedelta(hours=1))  # no daylight saving time
@@ -252,6 +281,21 @@ class Brain:
     async def decide(self, history: list[Message]) -> Decision | None:
         """Returns the agent's decision, or None if Claude could not produce one."""
         return await self._ask(build_messages(history))
+
+    async def write_report(self, facts: str) -> str:
+        """The owner's nightly report, in plain text. Empty if Claude could not write it."""
+        try:
+            response = await self.client.messages.create(
+                model=self.model,
+                max_tokens=6000,
+                system=REPORT_INSTRUCTIONS,
+                messages=[{"role": "user", "content": facts}],
+                output_config={"effort": self.effort},
+            )
+        except anthropic.APIError:
+            log.exception("Claude could not write the nightly report")
+            return ""
+        return next((b.text for b in response.content if b.type == "text"), "").strip()
 
     async def _ask(self, messages: list[dict]) -> Decision | None:
         if not messages or messages[-1]["role"] != "user":

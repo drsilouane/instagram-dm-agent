@@ -54,3 +54,8 @@ class Settings:
     # Optional: Slack incoming webhook, Make/Zapier hook, etc. Receives handoffs and new leads.
     notify_webhook_url: str = field(default_factory=lambda: _env("NOTIFY_WEBHOOK_URL"))
     admin_token: str = field(default_factory=lambda: _env("ADMIN_TOKEN"))
+
+    # --- Nightly report by email (Gmail: the address and an "app password" of that account) ---
+    report_email: str = field(default_factory=lambda: _env("REPORT_EMAIL"))
+    report_email_password: str = field(default_factory=lambda: _env("REPORT_EMAIL_PASSWORD").replace(" ", ""))
+    report_time: str = field(default_factory=lambda: _env("REPORT_TIME", "21:30"))  # Algiers time

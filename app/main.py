@@ -14,6 +14,7 @@ from .brain import Brain
 from .config import Settings
 from .instagram import InstagramClient, parse_events, signature_problem, verify_signature
 from .knowledge import KnowledgeError, load_knowledge
+from .report import Reporter
 from .store import Store
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -48,8 +49,12 @@ def create_app(settings: Settings | None = None, agent: Agent | None = None) -> 
     async def lifespan(app: FastAPI):
         app.state.agent = agent or build_agent(settings)
         follow_ups = asyncio.create_task(app.state.agent.follow_up_loop())
+        reporter = Reporter(app.state.agent.store, app.state.agent.brain, settings.report_email,
+                            settings.report_email_password, settings.report_time)
+        reports = asyncio.create_task(reporter.loop())
         yield
         follow_ups.cancel()
+        reports.cancel()
         await app.state.agent.aclose()
         await app.state.agent.instagram.aclose()
 
