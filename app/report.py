@@ -66,7 +66,7 @@ def build_facts(store: Store, since: float, now: float) -> tuple[str, dict]:
         "Times the AI could not answer": stats["ai_failures"],
         "Technical errors when sending": stats["send_errors"],
     }
-    lines = [f"Period: {_clock(since)} yesterday to {_clock(now)} today (Algiers time).", "", "NUMBERS"]
+    lines = [f"Period: the last {round((now - since) / 3600)} hours, {_clock(since)} to {_clock(now)} (Algiers time).", "", "NUMBERS"]
     lines += [f"- {k}: {v}" for k, v in numbers.items()]
     if stats["handoff_reasons"]:
         lines.append(f"- Reasons for passing to the team: {stats['handoff_reasons']}")

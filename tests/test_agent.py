@@ -286,4 +286,7 @@ def test_webhook_endpoints():
         assert client.get("/admin/leads", headers=auth).status_code == 200
         assert client.get("/admin/stats", headers=auth).json()["conversations"] >= 0
         assert set(client.get("/admin/quick-replies", headers=auth).json()["welcome"]) == {"en", "fr", "ar", "dz"}
+        assert client.get("/admin/report").status_code == 401
+        report = client.get("/admin/report", params={"hours": 12}, headers=auth)
+        assert report.status_code == 200 and "last 12 hours" in report.text and "People who wrote" in report.text
     assert agent.instagram.sent and agent.instagram.sent[0][0] == "cust"

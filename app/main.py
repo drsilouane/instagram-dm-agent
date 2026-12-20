@@ -3,6 +3,7 @@
 import asyncio
 import json
 import logging
+import time
 from contextlib import asynccontextmanager
 
 import anthropic
@@ -14,7 +15,7 @@ from .brain import Brain
 from .config import Settings
 from .instagram import InstagramClient, parse_events, signature_problem, verify_signature
 from .knowledge import KnowledgeError, load_knowledge
-from .report import Reporter
+from .report import Reporter, build_facts
 from .store import Store
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -105,6 +106,14 @@ def create_app(settings: Settings | None = None, agent: Agent | None = None) -> 
         """Conversations, replies, handoffs, languages, intents and recommended courses."""
         _check_admin(authorization)
         return request.app.state.agent.store.stats(days)
+
+    @app.get("/admin/report", response_class=PlainTextResponse)
+    async def report_facts(request: Request, hours: float = 12, authorization: str | None = Header(None)):
+        """Numbers and conversations of the last hours, as text, for the twice-daily report in Claude."""
+        _check_admin(authorization)
+        now = time.time()
+        facts, _ = build_facts(request.app.state.agent.store, now - hours * 3600, now)
+        return facts
 
     @app.get("/admin/quick-replies")
     async def quick_replies(request: Request, authorization: str | None = Header(None)):
