@@ -10,7 +10,8 @@ from pathlib import Path
 import yaml
 
 LANGUAGES = ("en", "fr", "ar", "dz")
-FILES = ("academy.yaml", "courses.yaml", "recommendations.yaml", "quick_replies.yaml", "policies.md", "faq.md")
+FILES = ("academy.yaml", "courses.yaml", "recommendations.yaml", "quick_replies.yaml", "policies.md", "faq.md",
+         "sales.md")
 
 
 class KnowledgeError(ValueError):

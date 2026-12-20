@@ -5,6 +5,8 @@ import threading
 import time
 from dataclasses import dataclass
 
+AD_MARK = "[Conversation started from an Instagram ad"
+
 
 @dataclass
 class Message:
@@ -12,6 +14,15 @@ class Message:
     text: str
     created_at: float
     source: str  # "user", "bot", "human" or "auto" (automatic reply of an ad)
+
+
+@dataclass
+class WaitingChat:
+    user_id: str
+    last_user_id: int
+    last_user_at: float
+    last_sent_at: float
+    steps: int  # follow-ups already done since the customer's last message
 
 
 class Store:
@@ -49,6 +60,11 @@ class Store:
                     created_at REAL NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS idx_events_time ON events(created_at);
+                CREATE TABLE IF NOT EXISTS follow_ups (
+                    user_id TEXT PRIMARY KEY,
+                    after_id INTEGER NOT NULL,  -- the customer message these follow-ups belong to
+                    steps INTEGER NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS bot_sent (
                     mid TEXT PRIMARY KEY,
                     created_at REAL NOT NULL
@@ -76,6 +92,57 @@ class Store:
                 (user_id, limit),
             ).fetchall()
         return [Message(r["role"], r["text"], r["created_at"], r["source"]) for r in reversed(rows)]
+
+    # ---------- follow-ups ----------
+    def waiting_chats(self, since: float) -> list[WaitingChat]:
+        """Chats where the bot had the last word and the customer has been silent, oldest first.
+
+        Paused chats and chats handed to the team since the customer's last message are left out.
+        """
+        now = time.time()
+        with self._lock:
+            rows = self._db.execute(
+                """
+                SELECT u.user_id, u.id AS last_user_id, u.created_at AS last_user_at,
+                       l.created_at AS last_sent_at,
+                       CASE WHEN f.after_id = u.id THEN f.steps ELSE 0 END AS steps
+                FROM (SELECT user_id, MAX(id) AS id, created_at FROM messages
+                      WHERE role='user' GROUP BY user_id) u
+                JOIN (SELECT user_id, MAX(id) AS id, created_at, source FROM messages
+                      WHERE source!='auto' GROUP BY user_id) l ON l.user_id = u.user_id
+                LEFT JOIN follow_ups f ON f.user_id = u.user_id
+                LEFT JOIN users p ON p.user_id = u.user_id
+                WHERE u.created_at >= ? AND l.source = 'bot' AND COALESCE(p.paused_until, 0) <= ?
+                  AND NOT EXISTS (SELECT 1 FROM events e WHERE e.user_id = u.user_id
+                                  AND e.kind = 'handoff' AND e.created_at >= u.created_at)
+                ORDER BY u.created_at
+                """,
+                (since, now),
+            ).fetchall()
+        return [WaitingChat(**dict(r)) for r in rows]
+
+    def set_follow_up_steps(self, user_id: str, after_id: int, steps: int) -> None:
+        with self._lock, self._db:
+            self._db.execute(
+                "INSERT INTO follow_ups(user_id, after_id, steps) VALUES (?,?,?) "
+                "ON CONFLICT(user_id) DO UPDATE SET after_id=excluded.after_id, steps=excluded.steps",
+                (user_id, after_id, steps),
+            )
+
+    def ad_message_at(self, user_id: str) -> float | None:
+        """When the customer last wrote from an ad, or None if they did not come from one."""
+        with self._lock:
+            row = self._db.execute(
+                "SELECT MAX(created_at) FROM messages WHERE user_id=? AND role='user' AND text LIKE ?",
+                (user_id, AD_MARK + "%"),
+            ).fetchone()
+            if row[0] is None:  # no ad id on the message, but the ad's automatic reply was seen
+                row = self._db.execute(
+                    "SELECT MIN(created_at) FROM messages WHERE user_id=? AND role='user' AND EXISTS "
+                    "(SELECT 1 FROM messages WHERE user_id=? AND source='auto')",
+                    (user_id, user_id),
+                ).fetchone()
+        return row[0]
 
     # ---------- bot-sent ids (to tell our echoes from a human's) ----------
     def mark_bot_sent(self, mid: str) -> None:
@@ -156,6 +223,7 @@ class Store:
                 "messages_received": count("SELECT COUNT(*) FROM messages WHERE created_at>=? AND role='user'"),
                 "ai_replies": count("SELECT COUNT(*) FROM events WHERE created_at>=? AND kind='reply'"),
                 "handoffs": count("SELECT COUNT(*) FROM events WHERE created_at>=? AND kind='handoff'"),
+                "follow_ups": count("SELECT COUNT(*) FROM events WHERE created_at>=? AND kind='follow_up'"),
                 "ai_failures": count("SELECT COUNT(*) FROM events WHERE created_at>=? AND kind='ai_failure'"),
                 "new_leads": count("SELECT COUNT(*) FROM leads WHERE updated_at>=?"),
                 "languages": group("language", "reply"),

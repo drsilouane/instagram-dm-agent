@@ -7,6 +7,8 @@ from dataclasses import dataclass
 
 import httpx
 
+from .store import AD_MARK
+
 MAX_TEXT_LEN = 1000  # Instagram's limit for one text message
 
 
@@ -44,7 +46,7 @@ def _describe(message: dict, event: dict) -> str:
     referral = message.get("referral") or event.get("referral")
     if referral:
         ad = referral.get("ad_id") or referral.get("ref") or ""
-        parts.append(f"[Conversation started from an Instagram ad{' ' + ad if ad else ''}]")
+        parts.append(f"{AD_MARK}{' ' + ad if ad else ''}]")
     if message.get("reply_to", {}).get("story"):
         parts.append("[Replying to one of our stories]")
     for att in message.get("attachments") or []:

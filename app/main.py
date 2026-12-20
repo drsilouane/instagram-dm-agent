@@ -1,5 +1,6 @@
 """Web server: the URL Meta sends Instagram messages to, plus a few admin endpoints."""
 
+import asyncio
 import json
 import logging
 from contextlib import asynccontextmanager
@@ -36,6 +37,7 @@ def build_agent(settings: Settings) -> Agent:
         history_limit=settings.history_limit,
         fallback_reply=settings.fallback_reply,
         notify_webhook_url=settings.notify_webhook_url,
+        follow_up_hours=settings.follow_up_hours,
     )
 
 
@@ -45,7 +47,9 @@ def create_app(settings: Settings | None = None, agent: Agent | None = None) -> 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.agent = agent or build_agent(settings)
+        follow_ups = asyncio.create_task(app.state.agent.follow_up_loop())
         yield
+        follow_ups.cancel()
         await app.state.agent.aclose()
         await app.state.agent.instagram.aclose()
 

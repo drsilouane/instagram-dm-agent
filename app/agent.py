@@ -7,14 +7,16 @@ import time
 import httpx
 
 from .brain import Brain, Decision
+from .followup import closing_time, due_time
 from .instagram import IncomingMessage, InstagramClient, split_text
-from .store import Message, Store
+from .store import Message, Store, WaitingChat
 
 log = logging.getLogger(__name__)
 
 REPLY_WINDOW_SECONDS = 24 * 3600  # Instagram only allows automated replies within 24h
 AUTO_REPLY_SECONDS = 5  # a reply this soon after the customer's message was not typed by a person
 AUTO_BURST_SECONDS = 2
+FOLLOW_UP_CHECK_SECONDS = 300
 
 
 class Agent:
@@ -29,6 +31,7 @@ class Agent:
         history_limit: int,
         fallback_reply: str,
         notify_webhook_url: str = "",
+        follow_up_hours: tuple[float, ...] = (),
     ):
         self.store = store
         self.brain = brain
@@ -38,6 +41,7 @@ class Agent:
         self.history_limit = history_limit
         self.fallback_reply = fallback_reply
         self.notify_webhook_url = notify_webhook_url
+        self.follow_up_hours = follow_up_hours
         self._workers: dict[str, asyncio.Task] = {}
         # Texts the bot is sending right now, so their echoes are never mistaken for a human.
         self._outgoing: set[tuple[str, str]] = set()
@@ -133,6 +137,18 @@ class Agent:
                     f"{lead.phone or '-'} | {lead.email or '-'} | interested in: {lead.interest or '-'}",
                 )
 
+        await self._send(user_id, reply)
+
+        if handoff:
+            self.store.pause(user_id, self.human_pause_hours)
+            self.store.log_event(user_id, "handoff", category=category)
+            await self.notify(
+                "handoff",
+                user_id,
+                f"Needs a human ({category}): {reason or 'no reason given'}\nLast message: {last_text[:300]}",
+            )
+
+    async def _send(self, user_id: str, reply: str) -> None:
         chunks = {(user_id, c) for c in split_text(reply)}
         self._outgoing |= chunks
         try:
@@ -144,14 +160,56 @@ class Agent:
             asyncio.get_running_loop().call_later(60, self._outgoing.difference_update, chunks)
         self.store.add_message(user_id, "assistant", "bot", reply, mids[0] if mids else None)
 
-        if handoff:
-            self.store.pause(user_id, self.human_pause_hours)
-            self.store.log_event(user_id, "handoff", category=category)
-            await self.notify(
-                "handoff",
-                user_id,
-                f"Needs a human ({category}): {reason or 'no reason given'}\nLast message: {last_text[:300]}",
-            )
+    # -------------------------------------------------------------- follow-ups
+    async def follow_up_loop(self) -> None:
+        """Runs for the life of the server; checks every few minutes who went silent."""
+        while self.follow_up_hours:
+            await asyncio.sleep(FOLLOW_UP_CHECK_SECONDS)
+            try:
+                await self.follow_up_once()
+            except Exception:
+                log.exception("Follow-up check failed")
+
+    async def follow_up_once(self, now: float | None = None) -> None:
+        now = now or time.time()
+        for chat in self.store.waiting_chats(now - 8 * 24 * 3600):
+            if chat.user_id in self._workers:
+                continue
+            closes = closing_time(chat.last_user_at, self.store.ad_message_at(chat.user_id))
+            if chat.steps >= len(self.follow_up_hours) or now >= closes:
+                continue
+            due = [due_time(chat.last_user_at, h) for h in self.follow_up_hours]
+            # If several are overdue (the server was off), only the latest one is sent.
+            ready = [i for i, t in enumerate(due) if t <= now and i >= chat.steps]
+            if not ready or now - chat.last_sent_at < min(self.follow_up_hours) * 3600 * 0.9:
+                continue
+            await self._follow_up(chat, ready[-1], (now - chat.last_user_at) / 3600)
+
+    async def _follow_up(self, chat: WaitingChat, step: int, hours: float) -> None:
+        user_id, total = chat.user_id, len(self.follow_up_hours)
+        # Counted before sending: a crash may lose a follow-up but can never send it twice.
+        self.store.set_follow_up_steps(user_id, chat.last_user_id, step + 1)
+        history = self.store.history(user_id, self.history_limit)
+        decision = await self.brain.follow_up(history, step + 1, hours, step + 1 == total)
+        if decision is None:
+            return
+        reply = decision.reply.strip()
+        if not reply:
+            log.info("No follow-up needed for %s", user_id)
+            self.store.set_follow_up_steps(user_id, chat.last_user_id, total)
+            return
+        current = self.store.history(user_id, 1)[-1]
+        if self.store.is_paused(user_id) or current != history[-1]:
+            return  # someone wrote while Claude was thinking
+        try:
+            await self._send(user_id, reply)
+        except httpx.HTTPStatusError as e:
+            log.warning("Instagram refused follow-up %s to %s (%s)", step + 1, user_id, e.response.status_code)
+            if e.response.status_code == 400:  # outside the allowed time: later ones would fail too
+                self.store.set_follow_up_steps(user_id, chat.last_user_id, total)
+            return
+        self.store.log_event(user_id, "follow_up", language=decision.language)
+        log.info("Follow-up %s sent to %s", step + 1, user_id)
 
     # ------------------------------------------------------------------ alerts
     async def notify(self, event: str, user_id: str, text: str) -> None:

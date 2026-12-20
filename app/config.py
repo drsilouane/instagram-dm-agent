@@ -41,6 +41,14 @@ class Settings:
         )
     )
 
+    # Hours after the customer's last message when a silent customer is contacted again. Empty = never.
+    # After 24 hours Instagram only allows it for people who came from an ad (see app/followup.py).
+    follow_up_hours: tuple[float, ...] = field(
+        default_factory=lambda: tuple(
+            float(h) for h in _env("FOLLOW_UP_HOURS", "2,23,48,72").split(",") if h.strip()
+        )
+    )
+
     # --- Storage, alerts, admin ---
     database_path: str = field(default_factory=lambda: _env("DATABASE_PATH", "agent.db"))
     # Optional: Slack incoming webhook, Make/Zapier hook, etc. Receives handoffs and new leads.

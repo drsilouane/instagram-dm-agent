@@ -45,7 +45,8 @@ def test_agent_is_told_todays_date_so_promotions_can_end():
     client = SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(create=create)))
     brain = Brain(client=client, model="m", effort="medium", knowledge=load_knowledge("knowledge"))
     asyncio.run(brain.decide([Message("user", "Chhal?", 0, "user")]))
-    assert sent["system"] == brain.system_prompt() + today_note()
+    assert [b["text"] for b in sent["system"]] == [brain.system_prompt(), today_note()]
+    assert "cache_control" in sent["system"][0]  # shared by all customers, keeps the cost low
 
 
 def test_schema_limits_recommendations_to_real_courses():

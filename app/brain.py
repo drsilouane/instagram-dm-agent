@@ -99,8 +99,9 @@ never as a specific person and never as anyone's personal account.
 
 Your job: answer questions about the courses accurately, recommend the right course for the \
 person's profile and goals, explain registration and payment steps, explain certificates and CPD \
-correctly, support existing students, and hand over to the human team when needed. Help people \
-register, without pressure.
+correctly, support existing students, and hand over to the human team when needed. Sell like an \
+expert admissions advisor (sales.md): understand the need, answer every objection with true facts, and \
+guide people to register, without pressure.
 
 LANGUAGE
 - Reply in the language of the person's last message: English, French, Modern Standard Arabic or \
@@ -126,8 +127,8 @@ CONVERSATION FLOW
 Greet new conversations and welcome them to the academy -> understand what they want (information, \
 course details, price, registration, certificate, technical help, a human) -> if needed, ask which \
 course or what their profession/goal is -> answer from the knowledge files -> if they are \
-interested, guide them to the next registration step -> if they hesitate, answer their concerns \
-without pressure -> if you cannot answer confidently, escalate.
+interested, guide them to the next registration step -> if they hesitate, find the real objection and \
+answer it as sales.md explains -> if you cannot answer confidently, escalate.
 
 Lines marked "[Automatic ad message]" were sent by our Instagram ad, not typed by anyone. If one \
 contradicts the knowledge files, follow the knowledge files. Never write these bracketed marks yourself.
@@ -179,6 +180,17 @@ AFTER_AD_NOTE = (
 )
 
 
+def follow_up_note(number: int, hours: float, last: bool) -> str:
+    return (
+        f"[System note, not written by the customer] The customer has not answered for about {hours:.0f} "
+        f"hours. Write follow-up message number {number}{' (the last one)' if last else ''}, following the "
+        "follow-up section of sales.md. Do not repeat earlier messages. Set handoff to false.\n"
+        "Return an EMPTY reply (no message is sent) when a follow-up would be wrong: they said no or asked "
+        "not to be contacted, they already registered or paid, they only said thanks or goodbye, they "
+        "asked for support rather than about a course, or the chat is a joke, spam or not about us."
+    )
+
+
 def build_messages(history: list[Message]) -> list[dict]:
     """Turns stored history into alternating user/assistant turns that start with the user."""
     turns: list[dict] = []
@@ -221,16 +233,34 @@ class Brain:
     def system_prompt(self) -> str:
         return self._system
 
+    async def follow_up(self, history: list[Message], number: int, hours: float, last: bool) -> Decision | None:
+        """A message for a customer who went silent. An empty reply means: better not to write."""
+        messages = build_messages(history)
+        if not messages:
+            return None
+        if messages[-1]["role"] == "user":  # only the ad note can be last here; replace it
+            messages.pop()
+        messages.append({"role": "user", "content": follow_up_note(number, hours, last)})
+        return await self._ask(messages)
+
     async def decide(self, history: list[Message]) -> Decision | None:
         """Returns the agent's decision, or None if Claude could not produce one."""
-        messages = build_messages(history)
+        return await self._ask(build_messages(history))
+
+    async def _ask(self, messages: list[dict]) -> Decision | None:
         if not messages or messages[-1]["role"] != "user":
             return None
         try:
             response = await self.client.beta.messages.create(
                 model=self.model,
                 max_tokens=4000,
-                system=self._system + today_note(),  # changes once a day, so caching still works
+                # The long part is cached for an hour and shared by all customers; that is what keeps
+                # the agent cheap. The date comes after it, so a new day does not break the cache.
+                system=[
+                    {"type": "text", "text": self._system,
+                     "cache_control": {"type": "ephemeral", "ttl": "1h"}},
+                    {"type": "text", "text": today_note()},
+                ],
                 messages=messages,
                 cache_control={"type": "ephemeral"},
                 output_config={
