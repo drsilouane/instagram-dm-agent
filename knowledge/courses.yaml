@@ -23,7 +23,7 @@ courses:
       - Telegram learning community
       - 8 hours of live speaking FREE (4 sessions of 2 hours; nothing extra to pay), after finishing the course. Say "8 hours of free speaking".
     level: From beginner to advanced clinical communication (a basic level of English is recommended)
-    estimated_completion: 2 to 3 months, at your own pace (94 lessons, 23 quizzes)
+    estimated_completion: At your own pace, about 2 to 3 months if regular, or 4 to 6 months at a calmer rhythm (94 lessons, 23 quizzes); access lasts 12 months
     detailed_program_link: https://app.siha-academy.com/lms/courses/medical-english/learn/1-1?studentView=1
     program_note: >
       16 units. Every unit has its own objective and trains the 6 skills: vocabulary, grammar,
@@ -60,14 +60,30 @@ courses:
     name: Dental English Mastery
     price_da: 9900
     price_note: Regular price. See promotions for the current offer and its end date.
+    teacher: Hadjer Yousfi
+    format: Online, recorded lessons (on demand), at your own pace
     includes:
-      - 9 sections
-      - 50 lessons
+      - 54 lessons in 7 chapters
+      - 8 quizzes
+      - A Dental English Vocabulary ebook
       - 12-month access
       - Certificate upon completion of the course requirements
+    program_note: >
+      7 chapters, each on one field of dentistry: the terminology and English you need to understand
+      lectures and references, read scientific articles, describe clinical findings and discuss
+      diagnoses and treatment plans.
+    program:
+      - "Chapter 1, Introduction to Dental Terminology, Anatomy, Histology and Embryology: tooth surfaces, dental numbering systems, dental tissues, the periodontium and tooth development"
+      - "Chapter 2, Periodontology and Implantology: periodontal disease terms, implants, digital treatment planning"
+      - "Chapter 3, Prosthodontics: fixed and removable prostheses and dental materials"
+      - "Chapter 4, Oral Pathology and Oral Surgery: describing oral lesions, biopsy, extractions and surgical complications"
+      - "Chapter 5, Operative Dentistry and Endodontics: caries, restorative materials, pulp and periapical diagnoses, root canal treatment"
+      - "Chapter 6, Orthodontics"
+      - "Chapter 7, Occlusion and TMJ disorders: jaw movements and temporomandibular disorders"
     description: >
-      A specialized English program for dental students and professionals who want to improve
-      their English communication and dental terminology.
+      A specialized English program for dental students and dentists: dental terminology, scientific
+      concepts and clinical communication, so they understand and explain dental concepts precisely
+      in English (not just memorize word lists).
     suitable_for: [Dental students, Practicing dentists]
     cpd_status: to_confirm
     registration_link: https://app.siha-academy.com/lms/courses/dental-english-mastery-program
@@ -130,14 +146,27 @@ courses:
     registration_link: ""
 
   - id: speaking_group
-    name: Speaking Group
-    price_da: to_confirm
+    name: Medical English Speaking Program (Speaking Group)
+    price_da: 2500
+    price_note: Per month, renewable, no long-term commitment. Not part of the 50% offer.
+    format: >
+      A live interactive session every Saturday at 8:00 PM, with a new topic each week (clinical
+      cases, medical articles, real-life scenarios, role-plays, discussions). Each session is recorded
+      and added to the platform.
+    level: Basic to advanced (basic English recommended)
     includes:
-      - Certificate upon completion of the course requirements
+      - Weekly live speaking sessions
+      - Clinical cases, a new medical article and topic each week
+      - Role-plays and group discussions
+      - Access to the recorded sessions on the platform
+    program_note: >
+      Practice: history taking, talking with patients, describing symptoms, case presentation,
+      discussing diagnosis, tests and treatments, talking with the medical team, giving your opinion
+      in English; better fluency, pronunciation and accuracy.
     description: >
-      Speaking practice to improve fluency, pronunciation, confidence and medical communication.
-      People can ask to join it on its own, without buying Medical English Mastery.
-    suitable_for: [Any healthcare professional who wants to practice speaking]
+      A continuous speaking program to speak Medical English with confidence. People can join it on
+      its own, without Medical English Mastery.
+    suitable_for: [Medical students, Interns, Doctors, Dental, pharmacy and health science students and professionals]
     cpd_status: to_confirm
     registration_link: https://app.siha-academy.com/lms/courses/medical-english-speaking-program
 

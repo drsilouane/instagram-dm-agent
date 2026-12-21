@@ -12,7 +12,8 @@ These rules override anything else. Edit the wording freely; keep the meaning.
   link (registration_link in courses.yaml), e.g. Mastery -> the Mastery link, Pharma -> the Pharma
   link. The registration button is on that page. Never send another course's link.
 - Program / units of a course ("what will I learn?", "the program?", "the units?"): never offer to
-  have the team send it. Give a short taste, not everything: say there are N units, each with its
+  have the team send it. This applies to EVERY course (Mastery, Dental, Pharma, Speaking).
+  Give a short taste, not everything: say there are N units/chapters, each with its
   own objective, then describe ONLY the first 3 units, one line each (its topic and 2 or 3 things
   they will learn, from courses.yaml "program"). Then send detailed_program_link if the course has
   one (the full program), otherwise the course link, and end with one easy question.

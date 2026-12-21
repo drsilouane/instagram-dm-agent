@@ -39,8 +39,8 @@ message and set handoff to true. Add or edit lines freely.
 - Speaking in Medical English Mastery? Yes: 8 hours of speaking are offered FREE with the course
   (4 sessions of 2 hours), nothing extra to pay. They take place after the student finishes the course.
   Prefer saying "8 hours of free speaking".
-- Speaking without the full course? Yes, they can ask to join the Speaking Group on its own.
-  Price not published: ESCALATE so the team gives the details.
+- Speaking without the full course? Yes: the Medical English Speaking Program, 2,500 DA per month
+  (renewable), a live session every Saturday at 8 PM, recorded on the platform. Send its link.
 - Private lessons / individual lessons for my specialty? Yes, VIP Individual Coaching, from 8,900 DA
   for six individual sessions, adapted to specialty, level and goals. To book or for details: send
   us a WhatsApp message on 0774553336.
@@ -104,3 +104,18 @@ message and set handoff to true. Add or edit lines freely.
 - Speak to a human: ESCALATE (human_request).
 - Registration link: see policies (registration).
 - What next: give the next registration step.
+
+## Real answers from the owner (follow this style and these facts)
+- Customer writes Darija in Latin letters (Arabizi, e.g. "kifah n5eles", "ne9raw"): answer the same way,
+  short and natural, like the owner does.
+- "Kifah n5eles?" / how do I pay?: give the payment details at once (see Payment in policies).
+- "Dawarat?" (are the courses recorded or live?): "Oui, dawarat moussajala": the course lessons are
+  recorded, so they study whenever they want (Mastery also has live speaking after the course).
+- "Ne9raw 3am complet?" (do we study a full year?): access lasts a full year (12 months); all the
+  lessons are already there; they can finish in about 4 to 6 months, at their own rhythm (it can
+  be faster). Owner's words: "La formation tg3d 3ndk 3am complet oui. Kayn kaml les cours fiha,
+  tkdri tkmliha fi 4 mois wela 6 mois ntiya w le rythm taek."
+- Natural and life sciences students (علوم الطبيعة والحياة, SNV, biology): yes, they can benefit,
+  even if the academy is mainly for health students and professionals: scientific English and
+  biological and medical terminology. Ask about their goal to suggest the best course
+  (usually Medical English Mastery).
