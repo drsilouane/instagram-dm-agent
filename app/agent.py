@@ -3,11 +3,12 @@
 import asyncio
 import logging
 import time
+from datetime import date, datetime, timedelta
 
 import httpx
 
-from .brain import Brain, Decision
-from .followup import closing_time, due_time
+from .brain import ALGIERS, Brain, Decision
+from .followup import DAY_ENDS, DAY_STARTS, closing_time, due_time
 from .instagram import IncomingMessage, InstagramClient, split_text
 from .store import Message, Store, WaitingChat
 
@@ -17,6 +18,8 @@ REPLY_WINDOW_SECONDS = 24 * 3600  # Instagram only allows automated replies with
 AUTO_REPLY_SECONDS = 5  # a reply this soon after the customer's message was not typed by a person
 AUTO_BURST_SECONDS = 2
 FOLLOW_UP_CHECK_SECONDS = 300
+LAST_CALL_DAYS = 2  # a last-chance message when the offer ends within this many days
+LAST_CALL_QUIET_HOURS = 20  # never right after another message from us
 
 
 class Agent:
@@ -175,11 +178,17 @@ class Agent:
 
     async def follow_up_once(self, now: float | None = None) -> None:
         now = now or time.time()
+        offer_end = self._offer_ending(now)
         for chat in self.store.waiting_chats(now - 8 * 24 * 3600):
             if chat.user_id in self._workers:
                 continue
             closes = closing_time(chat.last_user_at, self.store.ad_message_at(chat.user_id))
-            if chat.steps >= len(self.follow_up_hours) or now >= closes:
+            if now >= closes:
+                continue
+            if offer_end and self._last_call_due(chat, now, offer_end):
+                await self._last_call(chat, now, offer_end)
+                continue
+            if chat.steps >= len(self.follow_up_hours):
                 continue
             due = [due_time(chat.last_user_at, h) for h in self.follow_up_hours]
             # If several are overdue (the server was off), only the latest one is sent.
@@ -187,6 +196,45 @@ class Agent:
             if not ready or now - chat.last_sent_at < min(self.follow_up_hours) * 3600 * 0.9:
                 continue
             await self._follow_up(chat, ready[-1], (now - chat.last_user_at) / 3600)
+
+    def _offer_ending(self, now: float) -> date | None:
+        """The last day of the current offer, when it is at most LAST_CALL_DAYS away."""
+        today = datetime.fromtimestamp(now, ALGIERS).date()
+        ends = [p["valid_until"] for p in self.brain.knowledge.promotions
+                if isinstance(p.get("valid_until"), date) and p["valid_until"] >= today]
+        end = min(ends, default=None)
+        return end if end and end - today <= timedelta(days=LAST_CALL_DAYS) else None
+
+    def _last_call_due(self, chat: WaitingChat, now: float, end: date) -> bool:
+        if self.store.get_value(f"last_call:{chat.user_id}:{end}"):
+            return False
+        if now - chat.last_sent_at < LAST_CALL_QUIET_HOURS * 3600:
+            return False
+        return DAY_STARTS <= datetime.fromtimestamp(now, ALGIERS).time() < DAY_ENDS
+
+    async def _last_call(self, chat: WaitingChat, now: float, end: date) -> None:
+        """One last-chance message per customer before the offer ends (at most once)."""
+        user_id = chat.user_id
+        self.store.set_value(f"last_call:{user_id}:{end}", "1")  # before sending: never twice
+        days = (end - datetime.fromtimestamp(now, ALGIERS).date()).days
+        history = self.store.history(user_id, self.history_limit)
+        decision = await self.brain.follow_up(history, 0, (now - chat.last_user_at) / 3600, True, last_call_days=days)
+        if decision is None or not decision.reply.strip():
+            return
+        if await self._send_follow_up(user_id, history, decision.reply.strip()):
+            self.store.log_event(user_id, "follow_up", language=decision.language)
+            log.info("Last-chance message sent to %s", user_id)
+
+    async def _send_follow_up(self, user_id: str, history: list[Message], reply: str) -> bool:
+        current = self.store.history(user_id, 1)[-1]
+        if self.store.is_paused(user_id) or current != history[-1]:
+            return False  # someone wrote while Claude was thinking
+        try:
+            await self._send(user_id, reply)
+        except httpx.HTTPStatusError as e:
+            log.warning("Instagram refused a follow-up to %s (%s)", user_id, e.response.status_code)
+            return False
+        return True
 
     async def _follow_up(self, chat: WaitingChat, step: int, hours: float) -> None:
         user_id, total = chat.user_id, len(self.follow_up_hours)

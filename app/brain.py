@@ -216,14 +216,21 @@ AFTER_AD_NOTE = (
 )
 
 
-def follow_up_note(number: int, hours: float, last: bool) -> str:
+def follow_up_note(number: int, hours: float, last: bool, last_call_days: int | None = None) -> str:
+    if last_call_days is not None:
+        when = "TODAY is the last day" if last_call_days == 0 else f"only {last_call_days} day{'s' if last_call_days > 1 else ''} left"
+        task = (f"The current offer ends soon ({when}). Write ONE last-chance message, following the "
+                "'Last chance' part of sales.md")
+    else:
+        task = (f"Write follow-up message number {number}{' (the last one)' if last else ''}, following the "
+                "follow-up section of sales.md")
     return (
         f"[System note, not written by the customer] The customer has not answered for about {hours:.0f} "
-        f"hours. Write follow-up message number {number}{' (the last one)' if last else ''}, following the "
-        "follow-up section of sales.md. Do not repeat earlier messages. Set handoff to false.\n"
+        f"hours. {task}. Do not repeat earlier messages. Set handoff to false.\n"
         "Return an EMPTY reply (no message is sent) when a follow-up would be wrong: they said no or asked "
         "not to be contacted, they already registered or paid, they only said thanks or goodbye, they "
-        "asked for support rather than about a course, or the chat is a joke, spam or not about us."
+        "asked for support rather than about a course, or the chat is a joke, spam or not about us, or a "
+        "team member wrote last and promised a call or a personal action."
     )
 
 
@@ -285,14 +292,15 @@ class Brain:
     def system_prompt(self) -> str:
         return self._system
 
-    async def follow_up(self, history: list[Message], number: int, hours: float, last: bool) -> Decision | None:
+    async def follow_up(self, history: list[Message], number: int, hours: float, last: bool,
+                        last_call_days: int | None = None) -> Decision | None:
         """A message for a customer who went silent. An empty reply means: better not to write."""
         messages = build_messages(history)
         if not messages:
             return None
         if messages[-1]["role"] == "user":  # only the ad note can be last here; replace it
             messages.pop()
-        messages.append({"role": "user", "content": follow_up_note(number, hours, last)})
+        messages.append({"role": "user", "content": follow_up_note(number, hours, last, last_call_days)})
         return await self._ask(messages)
 
     async def decide(self, history: list[Message]) -> Decision | None:

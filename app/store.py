@@ -99,7 +99,7 @@ class Store:
 
     # ---------- follow-ups ----------
     def waiting_chats(self, since: float) -> list[WaitingChat]:
-        """Chats where the bot had the last word and the customer has been silent, oldest first.
+        """Chats where we (bot or team) had the last word and the customer has been silent, oldest first.
 
         Paused chats and chats handed to the team since the customer's last message are left out.
         """
@@ -116,7 +116,7 @@ class Store:
                       WHERE source!='auto' GROUP BY user_id) l ON l.user_id = u.user_id
                 LEFT JOIN follow_ups f ON f.user_id = u.user_id
                 LEFT JOIN users p ON p.user_id = u.user_id
-                WHERE u.created_at >= ? AND l.source = 'bot' AND COALESCE(p.paused_until, 0) <= ?
+                WHERE u.created_at >= ? AND l.source IN ('bot', 'human') AND COALESCE(p.paused_until, 0) <= ?
                   AND NOT EXISTS (SELECT 1 FROM events e WHERE e.user_id = u.user_id
                                   AND e.kind = 'handoff' AND e.created_at >= u.created_at)
                 ORDER BY u.created_at

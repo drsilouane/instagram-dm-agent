@@ -45,7 +45,7 @@ class Settings:
     # After 24 hours Instagram only allows it for people who came from an ad (see app/followup.py).
     follow_up_hours: tuple[float, ...] = field(
         default_factory=lambda: tuple(
-            float(h) for h in _env("FOLLOW_UP_HOURS", "2,23,48,72").split(",") if h.strip()
+            float(h) for h in _env("FOLLOW_UP_HOURS", "2,23,48,72,120,158").split(",") if h.strip()
         )
     )
 

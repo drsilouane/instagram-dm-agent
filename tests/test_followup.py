@@ -33,8 +33,10 @@ class SalesBrain(FakeBrain):
         super().__init__()
         self.reply, self.follow_ups = reply, []
 
-    async def follow_up(self, history, number, hours, last):
+    async def follow_up(self, history, number, hours, last, last_call_days=None):
         self.follow_ups.append((number, last))
+        if last_call_days is not None:
+            self.last_calls = getattr(self, "last_calls", []) + [last_call_days]
         return decision(reply=self.reply)
 
 
@@ -96,11 +98,18 @@ def test_no_follow_up_while_the_team_owes_an_answer_or_the_chat_is_paused():
     assert agent.brain.follow_ups == agent2.brain.follow_ups == []
 
 
-def test_no_follow_up_when_the_team_wrote_last():
+def test_team_chats_are_followed_up_only_after_the_pause():
     agent, start = silent_chat()
-    agent.store.add_message("u1", "assistant", "human", "I will call you", "h1")
-    walk(agent, start, 24)
-    assert agent.brain.follow_ups == []
+    agent.store.add_message("u1", "assistant", "human", "Any question?", "h1")
+    agent.store._db.execute("UPDATE messages SET created_at=? WHERE mid='h1'", (start + HOUR,))
+    agent.store._db.commit()
+    agent.store.pause("u1", 12)  # as when the owner replies from the Instagram app
+    walk(agent, start, 3)
+    assert agent.brain.follow_ups == []  # paused: the owner is talking
+    agent.store._db.execute("UPDATE users SET paused_until=0")
+    agent.store._db.commit()
+    walk(agent, start + 14 * HOUR, 10)
+    assert agent.brain.follow_ups  # after the pause the agent may take over again
 
 
 def test_an_answer_starts_the_count_again():
@@ -152,3 +161,17 @@ def test_follow_up_request_ends_with_our_note():
     asyncio.run(brain.follow_up(agent.store.history("u1", 9), 2, 23, False))
     assert [m["role"] for m in seen] == ["user", "assistant", "user"]
     assert "number 2" in seen[-1]["content"] and "automatic ad message above" not in seen[-1]["content"]
+
+
+def test_one_last_chance_message_before_the_offer_ends():
+    agent, start = silent_chat(ad=True, start=at(29, 10))  # offer ends Dec 31
+    agent.follow_up_hours = (2,)
+    walk(agent, start, 60)
+    assert getattr(agent.brain, "last_calls", []) == [1]  # once only, on Dec 30 (1 day left)
+
+
+def test_no_last_chance_when_the_offer_is_far():
+    agent, start = silent_chat(ad=True, start=at(21, 10))
+    agent.follow_up_hours = (2,)
+    walk(agent, start, 40)
+    assert not getattr(agent.brain, "last_calls", [])
