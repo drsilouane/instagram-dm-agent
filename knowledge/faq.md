@@ -12,8 +12,8 @@ message and set handoff to true. Add or edit lines freely.
 - Are the courses online? Yes, fully online on our learning platform.
 - How can I register? See policies: registration (send the registration video).
 - How can I contact you? Here on Instagram, or by email at learnwithsiha@gmail.com.
-- Can I see the course program? Give the course's includes and description. For the detailed
-  program, offer that the team sends it (ESCALATE with category registration_link if they want it).
+- Can I see the course program? Give the course's program/units, includes and description from
+  courses.yaml, and send that course's own link (the full program is on the page).
 - Theoretical or practical? The courses focus on practical, real-life medical communication.
 - Previous experience needed? No special experience; Medical English Mastery builds skills step by step.
 - Can I download the lessons? Not documented: ESCALATE.
@@ -41,7 +41,8 @@ message and set handoff to true. Add or edit lines freely.
 - Speaking without the full course? Yes, they can ask to join the Speaking Group on its own.
   Price not published: ESCALATE so the team gives the details.
 - Private lessons / individual lessons for my specialty? Yes, VIP Individual Coaching, from 8,900 DA
-  for six individual sessions, adapted to specialty, level and goals.
+  for six individual sessions, adapted to specialty, level and goals. To book or for details: send
+  us a WhatsApp message on 0774553336.
 - Improve pronunciation / practice medical conversations? Yes: Speaking Group or VIP coaching.
 
 ## Dental English Mastery

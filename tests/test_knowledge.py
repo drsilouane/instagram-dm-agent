@@ -91,3 +91,14 @@ def test_mistakes_in_knowledge_files_give_clear_errors(tmp_path, file, find, rep
     path.write_text(text.replace(find, replace, 1), encoding="utf-8")
     with pytest.raises(KnowledgeError, match=error):
         load_knowledge(tmp_path / "k")
+
+
+def test_each_course_has_its_own_link_and_vip_gives_whatsapp():
+    k = load_knowledge("knowledge")
+    links = {c["id"]: c["registration_link"] for c in k.courses}
+    base = "https://app.siha-academy.com/lms/courses/"
+    assert links["medical_english_mastery"] == base + "medical-english"
+    assert links["dental_english_mastery"] == base + "dental-english-mastery-program"
+    assert links["pharmaceutical_english_essentials"] == base + "medical-english-for-pharmacists"
+    text = k.reference_text()
+    assert "0774553336" in text and "Unit 10: Professional Pharmacy English" in text

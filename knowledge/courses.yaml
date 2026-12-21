@@ -6,7 +6,8 @@
 #   it hands the question to the team instead.
 # - cpd_status: "confirmed" ONLY when the accreditation is officially confirmed.
 #   Anything else makes the agent escalate CPD questions to the team.
-# - registration_link: leave "" until you have the exact link.
+# - registration_link: the course's own page on the platform. The agent sends it every time the
+#   course is discussed.
 
 courses:
   - id: medical_english_mastery
@@ -30,7 +31,7 @@ courses:
     cpd_note: >
       CPD accreditation confirmed (CPD Standards Office): you may say this course is CPD-accredited.
       This applies to Medical English Mastery only, not to the other courses.
-    registration_link: https://siha-academy.com
+    registration_link: https://app.siha-academy.com/lms/courses/medical-english
 
   - id: dental_english_mastery
     name: Dental English Mastery
@@ -46,20 +47,47 @@ courses:
       their English communication and dental terminology.
     suitable_for: [Dental students, Practicing dentists]
     cpd_status: to_confirm
-    registration_link: https://siha-academy.com
+    registration_link: https://app.siha-academy.com/lms/courses/dental-english-mastery-program
 
   - id: pharmaceutical_english_essentials
     name: Pharmaceutical English Essentials
     price_da: 8900
     price_note: Regular price. See promotions for the current offer and its end date.
+    platform_name: Medical English for Pharmacists (course page title; the course is Pharma English Essentials)
+    level: Intermediate, A2+/B1 to B1+/B2
+    duration: 10 weeks, about 3 hours per week, about 30 hours in total
+    format: Online, flexible and self-paced (study whenever it suits you)
+    language: English, with bilingual English-French resources
     includes:
-      - Certificate upon completion of the course requirements
+      - 69 video lessons (almost 6 hours of video)
+      - 10 structured units
+      - 90 exercises with answer keys
+      - 60 audio recordings, each with its transcript
+      - 10 reading texts with comprehension questions
+      - A 290-page bilingual English-French ebook to download
+      - 10 recorded speaking assessments
+      - 10 knowledge checks
+      - Certificate of completion (Siha Academy Certificate of Completion, Pharma English Essentials)
+        after the 10 units and the speaking assessment requirements; can go on a CV or LinkedIn
+    program:
+      - "Unit 1: Foundations of Pharmaceutical English (pharmacy vocabulary, pronunciation, spelling, reading doses and abbreviations, introducing yourself)"
+      - "Unit 2: Dosage Forms & Routes of Administration (solid and liquid forms, inhalers and drops, medication labels)"
+      - "Unit 3: Diseases, Symptoms & Indications (describing conditions, asking the right questions, recommendations within the pharmacist's role)"
+      - "Unit 4: Pharmacology English (drug classes, mechanisms of action, onset and duration, explaining effects simply)"
+      - "Unit 5: Patient Counseling (counseling session, essential questions, Teach-Back method, patient concerns)"
+      - "Unit 6: Side Effects, Contraindications & Drug Interactions (warnings, interactions, package leaflets)"
+      - "Unit 7: Prescriptions & Pharmaceutical Documents (reading and checking prescriptions, contacting prescribers, medication lists)"
+      - "Unit 8: Clinical Pharmacy English (healthcare team, SBAR, medication reconciliation, verbal orders)"
+      - "Unit 9: Pharmacy Internship English (first day, asking questions, feedback, supervisors and colleagues)"
+      - "Unit 10: Professional Pharmacy English (emails, meetings, job interviews, networking, final assessment)"
     description: >
-      A specialized English program for pharmacy students and professionals who want to improve
-      their pharmaceutical English.
-    suitable_for: [Pharmacy students, Pharmacists]
+      A practical course for pharmacy students and interns (also useful for pharmacists) to
+      communicate confidently in English: counsel patients, read prescriptions, explain doses and
+      side effects, understand drug interactions and talk with the healthcare team, through
+      realistic pharmacy and healthcare situations.
+    suitable_for: [Pharmacy students, Pharmacy interns, Pharmacists]
     cpd_status: to_confirm
-    registration_link: https://siha-academy.com
+    registration_link: https://app.siha-academy.com/lms/courses/medical-english-for-pharmacists
 
   - id: vip_coaching
     name: VIP Individual Coaching
@@ -73,7 +101,10 @@ courses:
       practicing medical conversations, presentations and conferences.
     suitable_for: [Doctors, Any healthcare professional who wants individual sessions]
     cpd_status: to_confirm
-    registration_link: https://siha-academy.com
+    contact: >
+      To choose or book VIP coaching, the person sends us a WhatsApp message on 0774553336 to talk
+      about the details. Always give this number when someone is interested in VIP.
+    registration_link: ""
 
   - id: speaking_group
     name: Speaking Group
@@ -85,7 +116,7 @@ courses:
       People can ask to join it on its own, without buying Medical English Mastery.
     suitable_for: [Any healthcare professional who wants to practice speaking]
     cpd_status: to_confirm
-    registration_link: https://siha-academy.com
+    registration_link: https://app.siha-academy.com/lms/courses/medical-english-speaking-program
 
   - id: healthcare_sign_language
     name: Healthcare Sign Language
