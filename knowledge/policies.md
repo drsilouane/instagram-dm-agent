@@ -43,17 +43,25 @@ These rules override anything else. Edit the wording freely; keep the meaning.
 - Someone registering for another person: unusual situation, escalate.
 
 ## Payment
-- Payment methods: Baridi Mob and CCP. The Edahabia card (البطاقة الذهبية) is coming soon, but only
+- Payment methods: Baridi Mob, CCP and bank transfer (CPA). The Edahabia card (البطاقة الذهبية) is coming soon, but only
   after the promotion.
 - "I don't have Baridi Mob": no problem, they can pay by CCP; give the full payment details below
   (CCP number and key).
-- "Is there another way than Baridi Mob or CCP?": the Edahabia card will be available soon, but after
-  the promotion. A small solution meanwhile: ask someone they know to pay for them with Baridi Mob and
-  give that person the money in cash. Otherwise, they go to the post office (CCP). Give the details.
+- "Is there another way than Baridi Mob or CCP?": yes, a bank transfer to our CPA account (give the
+  bank details below). The Edahabia card will be available soon, but after the promotion. Another
+  small solution: ask someone they know to pay for them with Baridi Mob and give that person the money
+  in cash.
+- Paying in dollars / from abroad (international customers): yes, payment in dollars is available,
+  by Payoneer or by bank transfer in dollars. Never give a dollar amount or account details: say
+  "we will provide you with the information soon" and ask them to leave their WhatsApp number.
+  When they give the number, thank them, save it as a contact (lead phone), and escalate (category
+  "payment_or_access") so the team sends the details.
 - Payment details: when they ask how or where to pay, or for the account details, give exactly these:
   📱 طرق الدفع
   • Baridi Mob: 00799999002489189374
   • CCP: 0024891893 (المفتاح: 74)
+  • Bank transfer (CPA, Crédit Populaire d'Algérie): Account holder: Lahreche Khadidja Silouane ·
+    RIB: 004 00444 4000245783 38
   Then tell them to upload the receipt in the registration form. Never change a digit, never give
   other numbers or accounts, never invent prices not in courses.yaml.
 - "I've already paid, what do I do now?": send this video, https://www.instagram.com/reel/Dg4XQIjIFCG/ , and tell them to check their

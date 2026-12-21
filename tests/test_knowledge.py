@@ -64,7 +64,8 @@ def test_days_left_are_counted_for_the_agent():
 def test_registration_and_payment_details_are_exact():
     text = load_knowledge("knowledge").reference_text()
     for exact in ("https://www.instagram.com/reel/Dg0Sj1vIA-2/", "https://www.instagram.com/reel/Dg4XQIjIFCG/",
-                  "انقرونا للتسجيل", "00799999002489189374", "0024891893", "المفتاح: 74"):
+                  "انقرونا للتسجيل", "00799999002489189374", "0024891893", "المفتاح: 74",
+                  "004 00444 4000245783 38", "Lahreche Khadidja Silouane", "Payoneer"):
         assert exact in text
 
 
