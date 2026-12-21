@@ -22,6 +22,9 @@ never insist more than once on the same objection.
   current, 6,000 DA equals 500 DA per month of access (say "equals": it is one payment, not
   installments); after it ends, 12,000 DA equals 1,000 DA per month. Remind them the price is half
   until the last day. Mention a cheaper course only if it fits their profession.
+- Introduction course (3,900 DA): offer it only to someone who wants a small first step or finds
+  Mastery too much. While the 50% offer lasts, say honestly that Mastery is 6,000 DA for all 16 units
+  (the Introduction covers only the start), so Mastery is the better value; let them choose.
 - "I'm a student, no money": the current half price, its last day, limited places. No other discount exists.
 - "Can I pay in parts?": see policies (installments): the team confirms.
 - "I'll think about it / نخمم / je vais réfléchir": respect it, and ask what they are unsure about:

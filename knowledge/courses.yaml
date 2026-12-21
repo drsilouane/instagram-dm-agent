@@ -56,6 +56,28 @@ courses:
       This applies to Medical English Mastery only, not to the other courses.
     registration_link: https://app.siha-academy.com/lms/courses/medical-english
 
+  - id: foundations_medical_english
+    name: Introduction to Medical English (Foundations of Medical English)
+    price_da: 3900
+    price_note: Regular price. Not part of the 50% offer.
+    format: Online, recorded lessons (on demand), at your own pace
+    includes:
+      - 9 lessons (PDFs, a quiz) and an ebook
+      - Certificate upon completion of the course requirements
+    program_note: >
+      An introductory course built on the first two units of Medical English Mastery: medical
+      terminology and the human body in English.
+    program:
+      - "Medical terminology: how medical terms are built, common prefixes, suffixes and roots, essential medical vocabulary"
+      - "Anatomy of the human body: describing body parts and structures in English, anatomical terms"
+      - "First steps in communication: presenting complaints, instructions and procedures, working in general practice, explaining and reassuring"
+    description: >
+      A short, low-cost first step for medical students and doctors who want the basics of Medical
+      English before going further.
+    suitable_for: [Medical students, Doctors, Beginners in Medical English]
+    cpd_status: to_confirm
+    registration_link: https://app.siha-academy.com/lms/courses/foundations-of-medical-english-for-medical-students-and-doctors
+
   - id: dental_english_mastery
     name: Dental English Mastery
     price_da: 9900
