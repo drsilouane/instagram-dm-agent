@@ -79,7 +79,7 @@ class Agent:
         if not self.store.add_message(msg.user_id, "user", "user", msg.text, msg.mid):
             return  # duplicate delivery
         if self.store.is_paused(msg.user_id):
-            log.info("User %s is with a human; not replying", msg.user_id)
+            log.info("User %s is with a human (a reply was sent from the Instagram app); not replying", msg.user_id)
             return
         worker = self._workers.get(msg.user_id)
         if worker is None or worker.done():
