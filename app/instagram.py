@@ -60,7 +60,11 @@ def _describe(message: dict, event: dict) -> str:
             "ig_reel": "a reel",
             "reel": "a reel",
         }
-        parts.append(f"[The user sent {labels.get(kind, 'an attachment')}]")
+        url = (att.get("payload") or {}).get("url", "")
+        if kind == "image" and url:
+            parts.append(f"[The user sent a photo: {url}]")  # the agent looks at the latest photos
+        else:
+            parts.append(f"[The user sent {labels.get(kind, 'an attachment')}]")
     if message.get("text"):
         parts.append(message["text"])
     return "\n".join(parts)

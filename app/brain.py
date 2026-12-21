@@ -7,6 +7,7 @@ come from this single call, which keeps replies fast.
 """
 
 import json
+import re
 import logging
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
@@ -226,6 +227,22 @@ def follow_up_note(number: int, hours: float, last: bool) -> str:
     )
 
 
+PHOTO = re.compile(r"\[The user sent a photo: (https?://\S+?)\]")
+MAX_PHOTOS = 3
+
+
+def add_photos(messages: list[dict]) -> list[dict]:
+    """Lets Claude see the photos of the customer's latest turn (e.g. a registration screenshot)."""
+    if not messages or messages[-1]["role"] != "user" or not isinstance(messages[-1]["content"], str):
+        return messages
+    text = messages[-1]["content"]
+    urls = PHOTO.findall(text)[-MAX_PHOTOS:]
+    if not urls:
+        return messages
+    blocks = [{"type": "image", "source": {"type": "url", "url": u}} for u in urls]
+    return messages[:-1] + [{"role": "user", "content": blocks + [{"type": "text", "text": text}]}]
+
+
 def build_messages(history: list[Message]) -> list[dict]:
     """Turns stored history into alternating user/assistant turns that start with the user."""
     turns: list[dict] = []
@@ -280,7 +297,14 @@ class Brain:
 
     async def decide(self, history: list[Message]) -> Decision | None:
         """Returns the agent's decision, or None if Claude could not produce one."""
-        return await self._ask(build_messages(history))
+        messages = build_messages(history)
+        with_photos = add_photos(messages)
+        if with_photos is not messages:
+            decision = await self._ask(with_photos)
+            if decision is not None:
+                return decision
+            log.warning("Reply with the customer's photo failed; trying again without it")
+        return await self._ask(messages)
 
     async def write_report(self, facts: str) -> str:
         """The owner's nightly report, in plain text. Empty if Claude could not write it."""

@@ -290,3 +290,25 @@ def test_webhook_endpoints():
         report = client.get("/admin/report", params={"hours": 12}, headers=auth)
         assert report.status_code == 200 and "last 12 hours" in report.text and "People who wrote" in report.text
     assert agent.instagram.sent and agent.instagram.sent[0][0] == "cust"
+
+
+def test_customer_photo_is_shown_to_claude_with_a_fallback():
+    import asyncio as _a
+    from types import SimpleNamespace
+    from app.brain import Brain, add_photos
+    payload = {"object": "instagram", "entry": [{"messaging": [{
+        "sender": {"id": "c"}, "recipient": {"id": "us"},
+        "message": {"mid": "m1", "attachments": [{"type": "image", "payload": {"url": "https://cdn.example/form.jpg"}}]}}]}]}
+    text = parse_events(payload)[0].text
+    assert text == "[The user sent a photo: https://cdn.example/form.jpg]"
+    msgs = add_photos(build_messages([Message("user", text, 0, "user")]))
+    assert msgs[0]["content"][0] == {"type": "image", "source": {"type": "url", "url": "https://cdn.example/form.jpg"}}
+
+    calls = []
+    brain = Brain(client=SimpleNamespace(), model="m", effort="medium", knowledge=load_knowledge("knowledge"))
+    async def fake_ask(messages):
+        calls.append(messages)
+        return None if len(calls) == 1 else "ok"
+    brain._ask = fake_ask
+    assert _a.run(brain.decide([Message("user", text, 0, "user")])) == "ok"
+    assert isinstance(calls[0][-1]["content"], list) and isinstance(calls[1][-1]["content"], str)

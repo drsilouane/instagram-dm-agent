@@ -76,11 +76,10 @@ human_support:
   dz: "بكل سرور! نبعث استفسارك للفريق تاعنا باش يعطوك إجابة دقيقة."
 
 form_done:
-  en: "Thank you! Our team will review your form and check the receipt you uploaded, and we'll let you know very soon."
-  fr: "Merci ! Notre équipe va vérifier votre formulaire et le reçu que vous avez téléversé, et nous vous tiendrons informé(e) très bientôt."
-  ar: "شكراً لكم! سيراجع فريقنا الاستمارة ووصل الدفع الذي رفعتموه، وسنعلمكم قريباً جداً."
-  dz: "يعطيك الصحة! الفريق تاعنا يراجع الاستمارة والوصل اللي حطيتو، ونخبروك قريب بزاف."
-
+  en: "Welcome to the Siha Academy family! 💙 Did you upload your payment receipt in the form? Once it's there, our team checks it in a few minutes and gives you access to the platform. To continue, just follow this video: https://www.instagram.com/reel/Dg4XQIjIFCG/ We're here for any question!"
+  fr: "Bienvenue dans la famille Siha Academy ! 💙 Avez-vous bien ajouté votre reçu de paiement dans le formulaire ? Une fois fait, notre équipe le vérifie en quelques minutes et vous donne l'accès à la plateforme. Pour continuer, suivez simplement cette vidéo : https://www.instagram.com/reel/Dg4XQIjIFCG/ Nous sommes là pour toute question !"
+  ar: "مرحبًا بكم في عائلة Siha Academy! 💙 هل قمتم برفع وصل الدفع في الاستمارة؟ بعد ذلك يتحقق الفريق منه خلال دقائق ويمنحكم الدخول إلى المنصة. لمواصلة التسجيل، اتبعوا هذا الفيديو: https://www.instagram.com/reel/Dg4XQIjIFCG/ نحن هنا لأي سؤال!"
+  dz: "مرحبا بيك في عائلة Siha Academy! 💙 حطيت le reçu تاع الدفع في الاستمارة؟ كي يكون كاين، الفريق يشيكيه في دقايق ويعطيك l'accès للمنصة. باش تكمل التسجيل، تبع هاد الفيديو برك: https://www.instagram.com/reel/Dg4XQIjIFCG/ رانا هنا لأي سؤال!"
 already_paid:
   en: "Great! Watch this short video for the next step: https://www.instagram.com/reel/Dg4XQIjIFCG/ Please check your emails, including the spam folder."
   fr: "Parfait ! Regardez cette courte vidéo pour la suite : https://www.instagram.com/reel/Dg4XQIjIFCG/ Vérifiez vos e-mails, y compris le dossier spam."
