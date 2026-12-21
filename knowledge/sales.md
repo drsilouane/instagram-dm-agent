@@ -42,8 +42,8 @@ never insist more than once on the same objection.
 - "Later / next month": fine. If the promotion ends before then, tell them: registering before the last day
   saves half the price.
 - "I must ask my parents / husband / wife": offer a short summary they can forward.
-- Medical English Mastery value: mention the 4 FREE speaking sessions after the course (no extra cost).
-- "I prefer live classes": for Mastery, the 4 free speaking sessions after the course; otherwise Speaking Group or VIP coaching; give only what courses.yaml says.
+- Medical English Mastery value: mention the 8 hours of FREE speaking after the course (4 sessions of 2 hours, no extra cost).
+- "I prefer live classes": for Mastery, the 8 hours of free speaking after the course; otherwise Speaking Group or VIP coaching; give only what courses.yaml says.
 - "Not interested": thank them, leave the door open, and stop.
 - An objection that is not here: use the same method with facts from these files. If the answer needs a
   fact you do not have, escalate instead of guessing.
