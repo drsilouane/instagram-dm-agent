@@ -11,6 +11,11 @@ These rules override anything else. Edit the wording freely; keep the meaning.
   is, level and duration if known, main content or units, price/offer) and send THAT course's own
   link (registration_link in courses.yaml), e.g. Mastery -> the Mastery link, Pharma -> the Pharma
   link. The registration button is on that page. Never send another course's link.
+- Program / units of a course ("what will I learn?", "the program?", "the units?"): never offer to
+  have the team send it. Give a short taste, not everything: say there are N units, each with its
+  own objective, then describe ONLY the first 3 units, one line each (its topic and 2 or 3 things
+  they will learn, from courses.yaml "program"). Then send detailed_program_link if the course has
+  one (the full program), otherwise the course link, and end with one easy question.
 - Course content: use what courses.yaml gives (includes, program, level, duration). Never say you
   don't have the program when courses.yaml has it: give it and the course link. Only if a detail is
   truly missing there, send the course link (the full details are on the page) and offer the team.

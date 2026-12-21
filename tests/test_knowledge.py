@@ -102,3 +102,9 @@ def test_each_course_has_its_own_link_and_vip_gives_whatsapp():
     assert links["pharmaceutical_english_essentials"] == base + "medical-english-for-pharmacists"
     text = k.reference_text()
     assert "0774553336" in text and "Unit 10: Professional Pharmacy English" in text
+
+
+def test_mastery_units_and_detailed_program_link_are_known():
+    text = load_knowledge("knowledge").reference_text()
+    assert "Unit 3, Talking About the Heart" in text
+    assert "medical-english/learn/1-1?studentView=1" in text
