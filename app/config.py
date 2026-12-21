@@ -55,6 +55,9 @@ class Settings:
     notify_webhook_url: str = field(default_factory=lambda: _env("NOTIFY_WEBHOOK_URL"))
     admin_token: str = field(default_factory=lambda: _env("ADMIN_TOKEN"))
 
+    # --- Voice notes: a free Groq key (console.groq.com) lets the agent read them. Empty = off.
+    groq_api_key: str = field(default_factory=lambda: _env("GROQ_API_KEY"))
+
     # --- Nightly report by email (Gmail: the address and an "app password" of that account) ---
     report_email: str = field(default_factory=lambda: _env("REPORT_EMAIL"))
     report_to: str = field(default_factory=lambda: _env("REPORT_TO"))  # empty = send to REPORT_EMAIL itself

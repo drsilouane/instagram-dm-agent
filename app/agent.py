@@ -11,6 +11,7 @@ from .brain import ALGIERS, Brain, Decision
 from .followup import DAY_ENDS, DAY_STARTS, closing_time, due_time
 from .instagram import IncomingMessage, InstagramClient, split_text
 from .store import Message, Store, WaitingChat
+from .voice import VOICE, with_transcripts
 
 log = logging.getLogger(__name__)
 
@@ -35,6 +36,7 @@ class Agent:
         fallback_reply: str,
         notify_webhook_url: str = "",
         follow_up_hours: tuple[float, ...] = (),
+        groq_api_key: str = "",
     ):
         self.store = store
         self.brain = brain
@@ -45,6 +47,8 @@ class Agent:
         self.fallback_reply = fallback_reply
         self.notify_webhook_url = notify_webhook_url
         self.follow_up_hours = follow_up_hours
+        self.groq_api_key = groq_api_key
+        self._voice_tasks: set[asyncio.Task] = set()
         self._workers: dict[str, asyncio.Task] = {}
         # Texts the bot is sending right now, so their echoes are never mistaken for a human.
         self._outgoing: set[tuple[str, str]] = set()
@@ -56,6 +60,22 @@ class Agent:
         if msg.is_echo:
             self._handle_echo(msg)
             return
+        if VOICE.search(msg.text):  # listen first (takes a few seconds), then handle as text
+            task = asyncio.create_task(self._handle_voice(msg))
+            self._voice_tasks.add(task)
+            task.add_done_callback(self._voice_tasks.discard)
+            return
+        self._handle_text(msg)
+
+    async def _handle_voice(self, msg: IncomingMessage) -> None:
+        try:
+            text = await with_transcripts(self._http, self.groq_api_key, msg.text)
+        except Exception:
+            log.exception("Voice note handling failed")
+            text = VOICE.sub("[The user sent a voice note that could not be listened to]", msg.text)
+        self._handle_text(IncomingMessage(msg.user_id, msg.mid, text, msg.is_echo))
+
+    def _handle_text(self, msg: IncomingMessage) -> None:
         if not self.store.add_message(msg.user_id, "user", "user", msg.text, msg.mid):
             return  # duplicate delivery
         if self.store.is_paused(msg.user_id):

@@ -40,6 +40,7 @@ def build_agent(settings: Settings) -> Agent:
         fallback_reply=settings.fallback_reply,
         notify_webhook_url=settings.notify_webhook_url,
         follow_up_hours=settings.follow_up_hours,
+        groq_api_key=settings.groq_api_key,
     )
 
 

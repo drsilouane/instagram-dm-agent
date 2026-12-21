@@ -63,6 +63,8 @@ def _describe(message: dict, event: dict) -> str:
         url = (att.get("payload") or {}).get("url", "")
         if kind == "image" and url:
             parts.append(f"[The user sent a photo: {url}]")  # the agent looks at the latest photos
+        elif kind == "audio" and url:
+            parts.append(f"[The user sent a voice note: {url}]")  # transcribed before the agent reads it
         else:
             parts.append(f"[The user sent {labels.get(kind, 'an attachment')}]")
     if message.get("text"):
