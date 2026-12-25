@@ -91,6 +91,42 @@ def parse_events(payload: dict) -> list[IncomingMessage]:
     return out
 
 
+@dataclass
+class IncomingComment:
+    comment_id: str
+    user_id: str  # who wrote the comment
+    username: str
+    text: str
+    media_id: str
+
+
+def parse_comments(payload: dict) -> list[IncomingComment]:
+    """Extracts new comments on our posts and reels, skipping the ones our own account wrote."""
+    out: list[IncomingComment] = []
+    if payload.get("object") != "instagram":
+        return out
+    for entry in payload.get("entry", []):
+        own_id = str(entry.get("id", ""))
+        for change in entry.get("changes", []):
+            if change.get("field") != "comments":
+                continue
+            value = change.get("value") or {}
+            author = value.get("from") or {}
+            user_id = str(author.get("id", ""))
+            if not value.get("id") or not user_id or user_id == own_id:
+                continue
+            out.append(
+                IncomingComment(
+                    comment_id=str(value["id"]),
+                    user_id=user_id,
+                    username=author.get("username", ""),
+                    text=value.get("text", ""),
+                    media_id=str((value.get("media") or {}).get("id", "")),
+                )
+            )
+    return out
+
+
 def split_text(text: str, limit: int = MAX_TEXT_LEN) -> list[str]:
     """Splits a long reply on paragraph/sentence boundaries to fit Instagram's limit."""
     text = text.strip()
@@ -108,7 +144,8 @@ def split_text(text: str, limit: int = MAX_TEXT_LEN) -> list[str]:
 
 class InstagramClient:
     def __init__(self, access_token: str, account_id: str, host: str, version: str):
-        self._url = f"{host.rstrip('/')}/{version}/{account_id}/messages"
+        self._base = f"{host.rstrip('/')}/{version}"
+        self._url = f"{self._base}/{account_id}/messages"
         self._http = httpx.AsyncClient(
             timeout=20, headers={"Authorization": f"Bearer {access_token}"}
         )
@@ -125,6 +162,20 @@ class InstagramClient:
             if mid:
                 mids.append(mid)
         return mids
+
+    async def reply_to_comment(self, comment_id: str, text: str) -> str:
+        """Posts a public reply under a comment. Returns the new comment's id."""
+        resp = await self._http.post(f"{self._base}/{comment_id}/replies", data={"message": text})
+        resp.raise_for_status()
+        return str(resp.json().get("id", ""))
+
+    async def private_reply(self, comment_id: str, text: str) -> str:
+        """Sends a DM to the person who wrote a comment (Instagram allows one per comment)."""
+        resp = await self._http.post(
+            self._url, json={"recipient": {"comment_id": comment_id}, "message": {"text": text}}
+        )
+        resp.raise_for_status()
+        return str(resp.json().get("message_id", ""))
 
     async def typing(self, user_id: str) -> None:
         try:

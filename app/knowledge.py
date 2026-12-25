@@ -9,9 +9,12 @@ from pathlib import Path
 
 import yaml
 
+from .campaign import Campaign, parse_campaign
+
 LANGUAGES = ("en", "fr", "ar", "dz")
 FILES = ("academy.yaml", "courses.yaml", "recommendations.yaml", "quick_replies.yaml", "policies.md", "faq.md",
          "sales.md")
+CAMPAIGN_FILE = "keywords.yaml"  # optional: keyword campaign (comment/DM a keyword -> resource)
 
 
 class KnowledgeError(ValueError):
@@ -26,6 +29,7 @@ class Knowledge:
     recommendations: dict
     quick_replies: dict
     raw: dict[str, str]  # file name -> text, as written by the team
+    campaign: Campaign | None = None
 
     @property
     def course_ids(self) -> list[str]:
@@ -36,6 +40,8 @@ class Knowledge:
         parts = []
         for name in FILES:
             parts.append(f"<file name=\"{name}\">\n{self.raw[name].strip()}\n</file>")
+        if self.campaign:
+            parts.append(f"<file name=\"{CAMPAIGN_FILE}\">\n{self.campaign.reference_text()}\n</file>")
         return "\n\n".join(parts)
 
 
@@ -99,4 +105,11 @@ def load_knowledge(directory: str | Path) -> Knowledge:
         if not isinstance(texts, dict) or any(not texts.get(lang) for lang in LANGUAGES):
             raise KnowledgeError(f"quick_replies.yaml: {key!r} needs a text for each of {', '.join(LANGUAGES)}")
 
-    return Knowledge(academy, courses, promotions, recommendations, quick_replies, raw)
+    campaign = None
+    if (directory / CAMPAIGN_FILE).exists():
+        try:
+            campaign = parse_campaign(_yaml(directory / CAMPAIGN_FILE))
+        except ValueError as e:
+            raise KnowledgeError(str(e)) from e
+
+    return Knowledge(academy, courses, promotions, recommendations, quick_replies, raw, campaign)

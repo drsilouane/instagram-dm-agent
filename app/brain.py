@@ -52,10 +52,11 @@ class Decision(BaseModel):
     handoff_reason: str
     lead: Lead
     stage: Stage = "none"
+    campaign_keyword: str = "none"  # a keyword resource the system should send, or "none"
 
 
-def decision_schema(course_ids: list[str]) -> dict:
-    return {
+def decision_schema(course_ids: list[str], keywords: list[str] | None = None) -> dict:
+    schema = {
         "type": "object",
         "properties": {
             "reply": {"type": "string", "description": "The Instagram DM to send, in the person's language."},
@@ -101,6 +102,14 @@ def decision_schema(course_ids: list[str]) -> dict:
         ],
         "additionalProperties": False,
     }
+    if keywords:
+        schema["properties"]["campaign_keyword"] = {
+            "type": "string",
+            "enum": ["none", *keywords],
+            "description": "The free resource (keywords.yaml) the person asked for, or none.",
+        }
+        schema["required"].append("campaign_keyword")
+    return schema
 
 
 INSTRUCTIONS = """You are the Instagram customer-support and admissions assistant of {academy}. \
@@ -123,6 +132,7 @@ Algerians really talk (e.g. "واش", "كيفاش", "بزاف", "تاعنا", "�
 English words such as formation, accès, cours, Medical English. Never answer Darija with stiff \
 literal Modern Standard Arabic.
 - Greet back naturally ("Salam" -> "وعليكم السلام").
+- In Darija, write خلاص (not صافي), زوج (not جوج), and باطل for "free".
 
 STYLE (Instagram chat)
 - Short: usually 1 to 3 sentences. No long paragraphs, no markdown, no headings. Simple words.
@@ -163,6 +173,13 @@ ESCALATION
 When policies.md says to escalate, set handoff to true, pick the escalation_category, write a one-line \
 handoff_reason for the team, and reply with the escalation message in the person's language. \
 Otherwise handoff is false and escalation_category is "none".
+
+FREE RESOURCES (keywords.yaml)
+People comment or DM a keyword from our Reels to get a free resource. If the person asks for one \
+of these resources (by its keyword, a typo of it, or by describing it), set campaign_keyword to \
+that keyword: the system then sends the official message with the link. Never write the link or \
+the resource message yourself: leave reply empty, unless they also asked something else, then \
+reply only to that other part. Otherwise campaign_keyword is "none".
 
 Lead: fill every detail the person has shared anywhere in the conversation (empty strings if unknown).
 
@@ -287,7 +304,8 @@ class Brain:
         self._system = INSTRUCTIONS.format(
             academy=knowledge.academy["name"], knowledge=knowledge.reference_text()
         )
-        self._schema = decision_schema(knowledge.course_ids)
+        keywords = list(knowledge.campaign.keywords) if knowledge.campaign else None
+        self._schema = decision_schema(knowledge.course_ids, keywords)
 
     def system_prompt(self) -> str:
         return self._system
