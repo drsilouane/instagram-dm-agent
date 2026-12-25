@@ -49,6 +49,16 @@ class Store:
                     created_at REAL NOT NULL
                 );
                 CREATE INDEX IF NOT EXISTS idx_events_time ON events(created_at);
+                CREATE TABLE IF NOT EXISTS keyword_sent (
+                    user_id TEXT NOT NULL,
+                    keyword TEXT NOT NULL,
+                    created_at REAL NOT NULL,
+                    PRIMARY KEY (user_id, keyword)
+                );
+                CREATE TABLE IF NOT EXISTS comments_seen (
+                    comment_id TEXT PRIMARY KEY,
+                    created_at REAL NOT NULL
+                );
                 CREATE TABLE IF NOT EXISTS bot_sent (
                     mid TEXT PRIMARY KEY,
                     created_at REAL NOT NULL
@@ -85,6 +95,30 @@ class Store:
     def is_bot_sent(self, mid: str) -> bool:
         with self._lock:
             return self._db.execute("SELECT 1 FROM bot_sent WHERE mid=?", (mid,)).fetchone() is not None
+
+    # ---------- keyword campaign ----------
+    def first_keyword_send(self, user_id: str, keyword: str) -> bool:
+        """Records that this person got this resource. False if they already had it."""
+        try:
+            with self._lock, self._db:
+                self._db.execute(
+                    "INSERT INTO keyword_sent(user_id, keyword, created_at) VALUES (?,?,?)",
+                    (user_id, keyword, time.time()),
+                )
+            return True
+        except sqlite3.IntegrityError:
+            return False
+
+    def new_comment(self, comment_id: str) -> bool:
+        """False if this comment was already handled (Meta can deliver a webhook twice)."""
+        try:
+            with self._lock, self._db:
+                self._db.execute(
+                    "INSERT INTO comments_seen(comment_id, created_at) VALUES (?,?)", (comment_id, time.time())
+                )
+            return True
+        except sqlite3.IntegrityError:
+            return False
 
     # ---------- pause (human takeover) ----------
     def pause(self, user_id: str, hours: float) -> None:
@@ -162,6 +196,7 @@ class Store:
                 "intents": group("intent", "reply"),
                 "courses_recommended": group("course", "recommendation"),
                 "handoff_reasons": group("category", "handoff"),
+                "keywords_sent": group("course", "keyword"),
             }
 
     def leads(self) -> list[dict]:

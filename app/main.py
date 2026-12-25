@@ -11,7 +11,7 @@ from fastapi.responses import PlainTextResponse
 from .agent import Agent
 from .brain import Brain
 from .config import Settings
-from .instagram import InstagramClient, parse_events, verify_signature
+from .instagram import InstagramClient, parse_comments, parse_events, verify_signature
 from .knowledge import KnowledgeError, load_knowledge
 from .store import Store
 
@@ -78,6 +78,8 @@ def create_app(settings: Settings | None = None, agent: Agent | None = None) -> 
             raise HTTPException(status_code=400, detail="Invalid JSON")
         for msg in parse_events(payload):
             request.app.state.agent.handle(msg)
+        for comment in parse_comments(payload):
+            request.app.state.agent.handle_comment(comment)
         return {"ok": True}  # answer fast; replies are sent in the background
 
     def _check_admin(token: str | None) -> None:

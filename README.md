@@ -125,13 +125,14 @@ Check `https://YOUR-APP/health` shows `{"ok": true}`.
 
 ### 6. Connect the webhook
 Meta app -> Instagram -> Configure webhooks: callback `https://YOUR-APP/webhook`, verify token =
-`IG_VERIFY_TOKEN`, subscribe to **messages** (and `messaging_referral` if offered). Send a test DM
-from another account.
+`IG_VERIFY_TOKEN`, subscribe to **messages** and **comments** (and `messaging_referral` if
+offered). Send a test DM from another account.
 
 ### 7. App Review (to answer everyone)
 In development mode only people with a role on the app get replies. Switch to Live and request
-Advanced Access for `instagram_business_manage_messages` (privacy policy URL + a screen recording
-of the agent answering). Complete Business Verification if asked.
+Advanced Access for `instagram_business_manage_messages` and `instagram_business_manage_comments`
+(with a Facebook-login token: `instagram_manage_messages` and `instagram_manage_comments`), with a
+privacy policy URL and a screen recording of the agent answering. Complete Business Verification if asked.
 
 ### 8. Ads, alerts, weekly review
 - Click-to-Instagram-Direct ads (Engagement or Leads -> Messages) with ice breakers such as
@@ -141,6 +142,18 @@ of the agent answering). Complete Business Verification if asked.
 - Every week, read some conversations and `GET /admin/stats`; add missing answers to `knowledge/`.
 
 ---
+
+## Keyword campaign (`knowledge/keywords.yaml`)
+Reels ask people to comment or DM a keyword (SYMPTOMS, MED, WARD...) to get a free resource.
+- A **comment** with a keyword gets the public `comment_reply` under it, then a DM with `dm_reply`.
+- A **DM** with a keyword gets `dm_reply`, sent exactly as written (no AI involved, so the link is
+  never changed). A person who already got a resource gets `again_dm` (just the link).
+- Matching ignores case, emoji and small typos, and understands the aliases listed (e.g.
+  pronounciation -> PRONOUNCE). In a message longer than 3 words, a keyword counts only in CAPITALS,
+  so "I'm a med student" does not send the MED guide; Claude still sends the resource when someone
+  asks for it in their own words.
+- Keywords work only between `start` and `end`. Edit dates, texts or links in the file.
+- Comments without a keyword get no automatic reply (quiz answers are left to the team).
 
 ## Admin endpoints
 All need the header `Authorization: Bearer <ADMIN_TOKEN>`.
