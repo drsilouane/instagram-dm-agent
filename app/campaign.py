@@ -13,6 +13,15 @@ SHORT_MESSAGE_WORDS = 3  # a keyword inside a longer message only counts if writ
 WORD = re.compile(r"[^\W\d_]+", re.UNICODE)
 
 
+STOP_WORDS = frozenset({"stop", "arret", "arrêt", "arrête", "arrete", "ستوب", "وقف"})
+
+
+def is_stop_request(text: str) -> bool:
+    """True when the whole message is just a request to stop (e.g. "STOP", "stop!", "arrête 🙏")."""
+    words = [w.lower() for w in WORD.findall(text or "")]
+    return len(words) == 1 and words[0] in STOP_WORDS
+
+
 @dataclass(frozen=True)
 class Keyword:
     name: str

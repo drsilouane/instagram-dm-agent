@@ -187,3 +187,25 @@ def test_prompt_and_schema_know_the_keywords():
     prompt = brain.system_prompt()
     assert "خلاص" in prompt and "باطل" in prompt
     assert "راح يجاوبك فريق SIHA في أقرب وقت" in prompt
+
+
+def test_stop_words_only_count_alone():
+    from app.campaign import is_stop_request
+    assert is_stop_request("STOP")
+    assert is_stop_request("stop!")
+    assert is_stop_request("arrête 🙏")
+    assert not is_stop_request("stop, combien coûte le cours ?")
+    assert not is_stop_request("I want to stop my English course")
+
+
+def test_stop_pauses_and_confirms_once_without_claude():
+    async def run():
+        agent = agent_with_campaign()
+        agent.handle(msg("STOP", "s1", user="u8"))
+        await agent.drain()
+        return agent
+
+    agent = asyncio.run(run())
+    assert agent.brain.calls == []
+    assert agent.store.is_paused("u8")
+    assert len(agent.instagram.sent) == 1 and agent.instagram.sent[0][0] == "u8"

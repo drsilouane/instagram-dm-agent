@@ -9,7 +9,7 @@ import httpx
 
 from .brain import ALGIERS, Brain, Decision
 from .followup import DAY_ENDS, DAY_STARTS, closing_time, due_time
-from .campaign import Campaign, Keyword
+from .campaign import Campaign, Keyword, is_stop_request
 from .instagram import IncomingComment, IncomingMessage, InstagramClient, split_text
 from .store import Message, Store, WaitingChat
 from .voice import VOICE, with_transcripts
@@ -17,6 +17,8 @@ from .voice import VOICE, with_transcripts
 log = logging.getLogger(__name__)
 
 REPLY_WINDOW_SECONDS = 24 * 3600  # Instagram only allows automated replies within 24h
+OPT_OUT_HOURS = 24 * 365 * 10  # someone who writes STOP is not messaged again
+STOP_CONFIRMATION = "Bien reçu, nous ne vous écrirons plus. Merci ! 🙏 / تم، ما راح نبعثلكش رسائل أخرى، شكراً! 🙏"
 AUTO_REPLY_SECONDS = 5  # a reply this soon after the customer's message was not typed by a person
 AUTO_BURST_SECONDS = 2
 FOLLOW_UP_CHECK_SECONDS = 300
@@ -80,6 +82,13 @@ class Agent:
     def _handle_text(self, msg: IncomingMessage) -> None:
         if not self.store.add_message(msg.user_id, "user", "user", msg.text, msg.mid):
             return  # duplicate delivery
+        if is_stop_request(msg.text):
+            self.store.pause(msg.user_id, OPT_OUT_HOURS)
+            self.store.log_event(msg.user_id, "opt_out")
+            task = asyncio.create_task(self._send(msg.user_id, STOP_CONFIRMATION))
+            self._comment_tasks.add(task)  # background sends are awaited on shutdown too
+            task.add_done_callback(self._comment_tasks.discard)
+            return
         if self.store.is_paused(msg.user_id) and not self._keywords(msg.text):
             log.info("User %s is with a human (a reply was sent from the Instagram app); not replying", msg.user_id)
             return
