@@ -194,6 +194,11 @@ def test_stop_words_only_count_alone():
     assert is_stop_request("STOP")
     assert is_stop_request("stop!")
     assert is_stop_request("arrête 🙏")
+    assert is_stop_request("Non, merci 🙏")
+    assert is_stop_request("لا شكراً")
+    assert is_stop_request("no thank you!")
+    assert not is_stop_request("merci")  # thanks, not a refusal
+    assert not is_stop_request("non merci, mais combien coûte le cours ?")
     assert not is_stop_request("stop, combien coûte le cours ?")
     assert not is_stop_request("I want to stop my English course")
 
