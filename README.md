@@ -171,7 +171,7 @@ All need the header `Authorization: Bearer <ADMIN_TOKEN>`.
 
 | Variable | Default | What it does |
 |---|---|---|
-| `CLAUDE_MODEL` | `claude-opus-5-5` | Claude model. `claude-sonnet-5-5` is cheaper at high volume |
+| `CLAUDE_MODEL` | `claude-haiku-5-5` | Claude model. Haiku is the cheapest; Opus is much more expensive |
 | `CLAUDE_EFFORT` | `medium` | `low` is faster and cheaper; `medium` gives better Darija and judgement |
 | `DEBOUNCE_SECONDS` | `4` | Wait for more messages before replying |
 | `HUMAN_PAUSE_HOURS` | `12` | Bot stays quiet after a handoff or a human reply |

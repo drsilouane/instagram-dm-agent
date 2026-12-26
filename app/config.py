@@ -20,7 +20,7 @@ class Settings:
     graph_version: str = field(default_factory=lambda: _env("IG_GRAPH_VERSION", "v23.0"))
 
     # --- Claude ---
-    claude_model: str = field(default_factory=lambda: _env("CLAUDE_MODEL", "claude-opus-5-5"))
+    claude_model: str = field(default_factory=lambda: _env("CLAUDE_MODEL", "claude-haiku-5-5"))
     claude_effort: str = field(default_factory=lambda: _env("CLAUDE_EFFORT", "medium"))
 
     # --- Behaviour ---

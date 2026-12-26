@@ -23,7 +23,7 @@ from app.store import Message
 async def main() -> int:
     brain = Brain(
         client=anthropic.AsyncAnthropic(),
-        model=os.environ.get("CLAUDE_MODEL", "claude-opus-5-5"),
+        model=os.environ.get("CLAUDE_MODEL", "claude-haiku-5-5"),
         effort=os.environ.get("CLAUDE_EFFORT", "medium"),
         knowledge=load_knowledge(os.environ.get("KNOWLEDGE_DIR", "knowledge")),
     )
