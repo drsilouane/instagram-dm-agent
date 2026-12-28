@@ -56,9 +56,12 @@ message and set handoff to true. Add or edit lines freely.
   until December 31, 2026 (limited places), for pharmacy students and
   pharmacists. Detailed content not published: offer that the team sends the program.
 
-## Healthcare Sign Language (hidden for now)
-- Only if asked: yes, Healthcare Sign Language exists, to communicate better with deaf and
-  hard-of-hearing patients; it is being updated. ESCALATE for price, duration, lessons or joining.
+## Algerian Sign Language for Healthcare Professionals (only if asked)
+- Yes: a course to communicate better with deaf and hard-of-hearing patients, in Algerian Sign Language.
+- Price 4,200 DA. Access for 12 months. Pre-recorded sessions (Level 1).
+- Level 2 will come soon (no date yet).
+- Register here: https://app.siha-academy.com/lms/courses/algerian-sign-language-for-healthcare-professionals
+- Registration steps are the same as for the other courses (see policies.md).
 
 ## Registration and payment
 - All questions: see policies (registration, payment, discounts).

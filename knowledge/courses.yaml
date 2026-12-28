@@ -193,19 +193,21 @@ courses:
     registration_link: https://app.siha-academy.com/lms/courses/medical-english-speaking-program
 
   - id: healthcare_sign_language
-    name: Healthcare Sign Language
-    price_da: to_confirm
-    hidden: true
+    name: Algerian Sign Language for Healthcare Professionals (Level 1)
+    price_da: 4200
+    access_duration: 12 months
+    format: Pre-recorded sessions (Level 1). Level 2 will be released soon.
     includes:
       - Certificate upon completion of the course requirements
     description: >
       Training that helps healthcare professionals communicate better with deaf and
-      hard-of-hearing patients. HIDDEN FOR NOW: its price, duration and lessons are being updated.
-      Do not mention or recommend it unless the person asks about sign language; then say it is
-      being updated and hand the question to the team.
+      hard-of-hearing patients, in Algerian Sign Language. Only mention it when the person asks
+      about sign language, sign language for patients or deaf patients. Then give the price
+      (4,200 DA), the 12-month access, that the sessions are pre-recorded, that Level 2 is coming
+      soon, and the course link. Level 2 has no date yet: do not promise one.
     suitable_for: [Healthcare professionals, Students]
     cpd_status: to_confirm
-    registration_link: https://siha-academy.com
+    registration_link: https://app.siha-academy.com/lms/courses/algerian-sign-language-for-healthcare-professionals
 
 # Current promotions. Leave the list empty when there is no promotion.
 # Example:

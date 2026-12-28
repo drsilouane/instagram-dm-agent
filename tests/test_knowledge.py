@@ -17,7 +17,7 @@ def test_real_knowledge_loads_with_the_academy_prices():
     assert prices["dental_english_mastery"] == 9900
     assert prices["pharmaceutical_english_essentials"] == 8900
     assert prices["vip_coaching"] == 8900
-    assert prices["healthcare_sign_language"] == "to_confirm"
+    assert prices["healthcare_sign_language"] == 4200
     # Only courses the team has confirmed are claimed as CPD-accredited.
     assert [c["id"] for c in k.courses if c["cpd_status"] == "confirmed"] == ["medical_english_mastery"]
     offers = {p["course"]: p["offer"] for p in k.promotions}
