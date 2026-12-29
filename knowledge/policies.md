@@ -110,6 +110,8 @@ These rules override anything else. Edit the wording freely; keep the meaning.
   professional license; allows working abroad; is recognized everywhere internationally.
 - Approved explanation for Medical English Mastery (use when asked about its CPD accreditation).
   Adapt it to the person's language and keep it short on Instagram:
+  (Confirmed: the certificate of Medical English Mastery mentions the CPD accreditation, and the course
+  hours are documented for the CPD record. You may say both.)
   "Siha Academy est enregistrée auprès du CPD Standards Office (Provider No. 51309), un organisme
   britannique qui évalue les activités de formation continue (CPD). Medical English Mastery bénéficie
   d'une accréditation CPD : son contenu et sa structure ont été évalués selon les critères de qualité
@@ -118,8 +120,7 @@ These rules override anything else. Edit the wording freely; keep the meaning.
   diplôme universitaire ni une autorisation d'exercer. Pour le nombre exact de points ou d'heures CPD,
   nous pouvons vous apporter une confirmation complémentaire." Do not call the person "Docteur" unless
   they wrote it first.
-  NOT approved (do not say): that the certificate mentions the CPD accreditation, or that hours are
-  documented for the CPD record. Escalate if asked about these.
+  The exact CPD points or hours are not confirmed: escalate if asked for the number.
 - Working abroad: the courses improve professional English, which helps in international settings,
   but they do not replace licensing exams or official requirements of other countries.
 
