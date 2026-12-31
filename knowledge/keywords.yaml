@@ -183,10 +183,9 @@ keywords:
     any_case: true
     # Ends Saturday 2 January 2027 at 6:00 PM (Algiers). Direct messages work now.
     until: 2027-01-02T18:00:00
-    # Comments: "none" until the webinar post is known. Then set comments: listed and put its
-    # media ID in media_ids (e.g. ["1789..."]). Direct messages work either way.
-    comments: none
-    media_ids: []
+    # Comments count only on the webinar post listed in media_ids. Direct messages work anywhere.
+    comments: listed
+    media_ids: ["4064366556078396812"]  # the "Beyond the Profile" post
     resource: "Webinar Beyond the Profile: Mastering LinkedIn (Saturday 2 January 2027, 6:00 PM, Google Meet, free)"
     link: https://forms.gle/YRSqSzbNN6iN8Dts7
     comment_reply: |-
