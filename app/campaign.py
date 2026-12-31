@@ -35,6 +35,19 @@ class Keyword:
     comment_reply: str
     dm_reply: str
     aliases: tuple[str, ...] = ()
+    until: datetime | None = None  # the keyword stops at this moment (Algiers time), if set
+    comments: str = "any"  # "any" posts, "listed" = only the posts in media_ids, "none" = no comments
+    media_ids: tuple[str, ...] = ()
+    any_case: bool = False  # match in any capitals, even in longer messages
+
+    def open_at(self, now: datetime, media_id: str | None) -> bool:
+        if self.until and now > self.until:
+            return False
+        if media_id is None:  # a direct message
+            return True
+        if self.comments == "listed":
+            return media_id in self.media_ids
+        return self.comments == "any"
 
 
 def _distance(a: str, b: str) -> int:
@@ -87,10 +100,21 @@ class Campaign:
                     best = (d, kw)
         return best[1] if best else None
 
-    def match(self, text: str, now: datetime | None = None) -> list[Keyword]:
-        """Keywords found in a comment or DM, in the order they appear (no duplicates)."""
+    def _exact_arabic(self, word: str) -> Keyword | None:
+        """Arabic spellings are matched exactly (no typo guessing)."""
+        for kw in self.keywords.values():
+            if word == kw.name or word in kw.aliases:
+                return kw
+        return None
+
+    def match(self, text: str, now: datetime | None = None, media_id: str | None = None) -> list[Keyword]:
+        """Keywords found in a comment or DM, in the order they appear (no duplicates).
+
+        media_id is given for comments: a keyword with media_ids counts only on those posts.
+        """
         if not self.active(now):
             return []
+        current = (now or datetime.now(ALGIERS)).astimezone(ALGIERS)
         text = text or ""
         for phrase in self.ignore_phrases:
             text = re.sub(re.escape(phrase), " ", text, flags=re.IGNORECASE)
@@ -99,11 +123,12 @@ class Campaign:
         found: list[Keyword] = []
         for word in words:
             if not word.isascii():
-                continue
-            if not short and not (word.isupper() and len(word) >= 3):
-                continue
-            kw = self._lookup(word.upper())
-            if kw and kw not in found:
+                kw = self._exact_arabic(word)
+            else:
+                kw = self._lookup(word.upper())
+                if kw and not kw.any_case and not short and not (word.isupper() and len(word) >= 3):
+                    kw = None
+            if kw and kw.open_at(current, media_id) and kw not in found:
                 found.append(kw)
         return found
 
@@ -124,6 +149,27 @@ class Campaign:
         for kw in self.keywords.values():
             lines.append(f"- {kw.name}: {kw.resource}")
         return "\n".join(lines)
+
+
+def _comments_rule(value, name: str) -> str:
+    if value not in ("any", "listed", "none"):
+        raise ValueError(f"keywords.yaml: {name} comments must be any, listed or none (got {value!r})")
+    return value
+
+
+def _moment(value, name: str) -> datetime | None:
+    if value in (None, ""):
+        return None
+    if isinstance(value, str):
+        try:
+            value = datetime.fromisoformat(value)
+        except ValueError:
+            raise ValueError(f"keywords.yaml: {name} until must look like 2027-01-02T18:00:00 (got {value!r})")
+    if isinstance(value, date) and not isinstance(value, datetime):
+        value = datetime.combine(value, datetime.max.time())
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=ALGIERS)
+    return value
 
 
 def parse_campaign(data: dict) -> Campaign:
@@ -159,6 +205,10 @@ def parse_campaign(data: dict) -> Campaign:
             comment_reply=str(k["comment_reply"]),
             dm_reply=str(k["dm_reply"]).strip(),
             aliases=tuple(str(a).upper() for a in k.get("aliases") or []),
+            until=_moment(k.get("until"), name),
+            comments=_comments_rule(k.get("comments", "any"), name),
+            media_ids=tuple(str(m) for m in k.get("media_ids") or []),
+            any_case=bool(k.get("any_case", False)),
         )
     if not keywords:
         raise ValueError("keywords.yaml has no keywords")

@@ -177,3 +177,34 @@ keywords:
       2) افتح الكورس، وفي «About the course» انقر على «انقر هنا للتسجيل»
       3) عمّر الفورمولار وحط وصل الدفع (CCP ولا BaridiMob)
       ومن بعد توصلك رسالة تأكيد التسجيل. إذا عندك أي سؤال، كتبلنا هنا 💙
+
+  LINKEDIN:
+    aliases: [لينكدين]
+    any_case: true
+    # Ends Saturday 2 January 2027 at 6:00 PM (Algiers). Direct messages work now.
+    until: 2027-01-02T18:00:00
+    # Comments: "none" until the webinar post is known. Then set comments: listed and put its
+    # media ID in media_ids (e.g. ["1789..."]). Direct messages work either way.
+    comments: none
+    media_ids: []
+    resource: "Webinar Beyond the Profile: Mastering LinkedIn (Saturday 2 January 2027, 6:00 PM, Google Meet, free)"
+    link: https://forms.gle/YRSqSzbNN6iN8Dts7
+    comment_reply: |-
+      Check your DMs! 📩 We just sent you the registration link.
+      تفقّد رسائلك الخاصة! أرسلنا لك رابط التسجيل 📩
+    dm_reply: |-
+      Hi 👋 Thank you for your interest in our free webinar Beyond the Profile: Mastering LinkedIn for academic and professional success, with Abderrahim Houzad.
+
+      📅 Saturday 2 January 2027
+      🕕 6:00 PM (Algeria time)
+      💻 Google Meet · Free
+
+      👉 Register here: https://forms.gle/YRSqSzbNN6iN8Dts7
+
+      We'll send the Google Meet link to registered participants before the session. See you there! 🎓
+      Siha Academy
+
+      مرحباً 👋 شكراً لاهتمامك بندوتنا المجانية «Beyond the Profile» مع Abderrahim Houzad.
+      📅 السبت 2 جانفي 2027 · الساعة 6 مساءً بتوقيت الجزائر
+      💻 عبر Google Meet · مجاناً
+      👉 سجّل من هنا: https://forms.gle/YRSqSzbNN6iN8Dts7

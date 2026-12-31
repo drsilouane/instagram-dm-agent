@@ -100,8 +100,8 @@ class Agent:
     def campaign(self) -> Campaign | None:
         return getattr(self.brain.knowledge, "campaign", None)
 
-    def _keywords(self, text: str) -> list[Keyword]:
-        return self.campaign.match(text) if self.campaign else []
+    def _keywords(self, text: str, media_id: str | None = None) -> list[Keyword]:
+        return self.campaign.match(text, media_id=media_id) if self.campaign else []
 
     def _handle_echo(self, msg: IncomingMessage) -> None:
         if self.store.is_bot_sent(msg.mid) or (msg.user_id, msg.text.strip()) in self._outgoing:
@@ -345,7 +345,7 @@ class Agent:
         """Called for every new comment in a webhook. Must return quickly."""
         if not self.store.new_comment(comment.comment_id):
             return  # duplicate delivery
-        keywords = self._keywords(comment.text)
+        keywords = self._keywords(comment.text, comment.media_id)
         if not keywords:
             return  # not a keyword: left for the team
         task = asyncio.create_task(self._answer_comment(comment, keywords))

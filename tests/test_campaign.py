@@ -46,7 +46,7 @@ def agent_with_campaign(brain_decision=None):
 
 def test_texts_are_exactly_the_documents():
     source = yaml.safe_load(open(SOURCE, encoding="utf-8"))
-    assert list(CAMPAIGN.keywords) == list(source)
+    assert set(source) <= set(CAMPAIGN.keywords)  # the Speak Medicine keywords, as written
     for name, expected in source.items():
         kw = CAMPAIGN.keywords[name]
         assert kw.dm_reply == expected["dm_reply"]
@@ -214,3 +214,27 @@ def test_stop_pauses_and_confirms_once_without_claude():
     assert agent.brain.calls == []
     assert agent.store.is_paused("u8")
     assert len(agent.instagram.sent) == 1 and agent.instagram.sent[0][0] == "u8"
+
+
+def test_webinar_keyword_limits():
+    from app.campaign import ALGIERS as TZ
+    before = datetime(2027, 1, 1, 12, tzinfo=TZ)
+    after = datetime(2027, 1, 3, 9, tzinfo=TZ)
+    # DM works until the webinar, in any case, Arabic spelling too
+    assert [k.name for k in CAMPAIGN.match("linkedin", before)] == ["LINKEDIN"]
+    assert [k.name for k in CAMPAIGN.match("لينكدين", before)] == ["LINKEDIN"]
+    assert CAMPAIGN.match("linkedin", after) == []
+    # comments on the webinar keyword are off until the post is set
+    assert CAMPAIGN.match("LinkedIn", before, media_id="any-post") == []
+    # other keywords still work on any post
+    assert [k.name for k in CAMPAIGN.match("MED", before, media_id="any-post")] == ["MED"]
+
+
+def test_webinar_comments_on_listed_post_only():
+    from dataclasses import replace
+    from app.campaign import Campaign
+    kw = replace(CAMPAIGN.keywords["LINKEDIN"], comments="listed", media_ids=("post-9",))
+    campaign = replace(CAMPAIGN, keywords={**CAMPAIGN.keywords, "LINKEDIN": kw})
+    before = datetime(2027, 1, 1, 12, tzinfo=ALGIERS)
+    assert [k.name for k in campaign.match("linkedin", before, media_id="post-9")] == ["LINKEDIN"]
+    assert campaign.match("linkedin", before, media_id="other") == []
