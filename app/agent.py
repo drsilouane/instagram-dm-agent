@@ -346,6 +346,8 @@ class Agent:
         if not self.store.new_comment(comment.comment_id):
             return  # duplicate delivery
         keywords = self._keywords(comment.text, comment.media_id)
+        log.info("Comment %s on post %s: keywords %s", comment.comment_id, comment.media_id,
+                 [k.name for k in keywords] or "none")
         if not keywords:
             return  # not a keyword: left for the team
         task = asyncio.create_task(self._answer_comment(comment, keywords))
@@ -369,6 +371,52 @@ class Agent:
                 self.store.log_event(user_id, "keyword", course=kw.name)
         except Exception:
             log.exception("Failed to answer comment %s", comment.comment_id)
+
+    # ------------------------------------------------------------------ catch-up
+    async def backfill_comments(self, media_id: str, dry_run: bool = True) -> dict:
+        """Answers keyword comments on a post that were written before the keyword went live.
+
+        Skips comments already handled, people who already got that keyword, and comments older than
+        7 days (Instagram allows a private reply only within 7 days). dry_run only counts.
+        """
+        if not self.campaign:
+            return {"error": "no campaign"}
+        cutoff = time.time() - 7 * 24 * 3600
+        plan: list[tuple[str, str, Keyword]] = []
+        counts = {"comments": 0, "keyword_comments": 0, "already_handled": 0, "too_old": 0, "failed": 0}
+        for c in await self.instagram.list_comments(media_id):
+            counts["comments"] += 1
+            author = (c.get("from") or {}).get("id", "")
+            text = c.get("text", "")
+            if not author or not text:
+                continue
+            keywords = self.campaign.match(text, media_id=media_id)
+            if not keywords:
+                continue
+            counts["keyword_comments"] += 1
+            kw = keywords[0]
+            if self.store.comment_seen(c["id"]) or self.store.keyword_already_sent(author, kw.name):
+                counts["already_handled"] += 1
+                continue
+            stamp = datetime.strptime(c["timestamp"], "%Y-%m-%dT%H:%M:%S%z").timestamp()
+            if stamp < cutoff:
+                counts["too_old"] += 1
+                continue
+            plan.append((c["id"], author, kw))
+        if dry_run:
+            return {"dry_run": True, "would_message": len(plan), **counts}
+        for comment_id, user_id, kw in plan:
+            try:
+                await self.instagram.reply_to_comment(comment_id, kw.comment_reply)
+                mid = await self.instagram.private_reply(comment_id, self._keyword_text(user_id, kw))
+                if mid:
+                    self.store.mark_bot_sent(mid)
+                self.store.new_comment(comment_id)
+                self.store.log_event(user_id, "keyword", course=kw.name)
+            except Exception:
+                counts["failed"] += 1
+                log.exception("Catch-up failed for comment %s", comment_id)
+        return {"dry_run": False, "messaged": len(plan) - counts["failed"], **counts}
 
     # ------------------------------------------------------------------ alerts
     async def notify(self, event: str, user_id: str, text: str) -> None:

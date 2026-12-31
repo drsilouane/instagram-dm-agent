@@ -238,3 +238,41 @@ def test_webinar_comments_on_listed_post_only():
     before = datetime(2027, 1, 1, 12, tzinfo=ALGIERS)
     assert [k.name for k in campaign.match("linkedin", before, media_id="post-9")] == ["LINKEDIN"]
     assert campaign.match("linkedin", before, media_id="other") == []
+
+
+class BackfillInstagram(CommentInstagram):
+    def __init__(self, comments):
+        super().__init__()
+        self._comments = comments
+
+    async def list_comments(self, media_id):
+        return self._comments
+
+
+def _comment(cid, user, text, days_ago=1):
+    from datetime import timedelta
+    stamp = (datetime.now(ALGIERS) - timedelta(days=days_ago)).strftime("%Y-%m-%dT%H:%M:%S%z")
+    return {"id": cid, "text": text, "timestamp": stamp, "from": {"id": user, "username": "x"}}
+
+
+def test_catch_up_dry_run_then_send_once():
+    comments = [
+        _comment("c1", "a1", "WARD please"),
+        _comment("c2", "a2", "ward"),
+        _comment("c3", "a3", "nice video"),  # not a keyword
+        _comment("c4", "a4", "WARD", days_ago=9),  # too old for a private reply
+    ]
+    agent = agent_with_campaign()
+    agent.instagram = BackfillInstagram(comments)
+    async def run():
+        dry = await agent.backfill_comments("post-x", dry_run=True)
+        assert dry["would_message"] == 2 and dry["too_old"] == 1
+        assert agent.instagram.private == []  # nothing sent on a dry run
+        real = await agent.backfill_comments("post-x", dry_run=False)
+        again = await agent.backfill_comments("post-x", dry_run=False)
+        return real, again
+    real, again = asyncio.run(run())
+    assert real["messaged"] == 2
+    assert [c for c, _ in agent.instagram.private] == ["c1", "c2"]
+    assert agent.instagram.comment_replies[0][1] == CAMPAIGN.keywords["WARD"].comment_reply
+    assert again["messaged"] == 0  # a second run sends nothing

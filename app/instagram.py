@@ -177,6 +177,20 @@ class InstagramClient:
         resp.raise_for_status()
         return str(resp.json().get("message_id", ""))
 
+    async def list_comments(self, media_id: str) -> list[dict]:
+        """All top-level comments on a post, following Instagram's pages."""
+        out: list[dict] = []
+        url = f"{self._base}/{media_id}/comments"
+        params: dict | None = {"fields": "id,text,timestamp,from{id,username}", "limit": 100}
+        while url:
+            resp = await self._http.get(url, params=params)
+            resp.raise_for_status()
+            data = resp.json()
+            out += data.get("data", [])
+            url = (data.get("paging") or {}).get("next")
+            params = None  # the next link already has its parameters
+        return out
+
     async def typing(self, user_id: str) -> None:
         try:
             await self._http.post(

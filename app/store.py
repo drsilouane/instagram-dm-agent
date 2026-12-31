@@ -180,6 +180,16 @@ class Store:
         except sqlite3.IntegrityError:
             return False
 
+    def comment_seen(self, comment_id: str) -> bool:
+        with self._lock:
+            return self._db.execute("SELECT 1 FROM comments_seen WHERE comment_id=?", (comment_id,)).fetchone() is not None
+
+    def keyword_already_sent(self, user_id: str, keyword: str) -> bool:
+        with self._lock:
+            return self._db.execute(
+                "SELECT 1 FROM keyword_sent WHERE user_id=? AND keyword=?", (user_id, keyword)
+            ).fetchone() is not None
+
     def new_comment(self, comment_id: str) -> bool:
         """False if this comment was already handled (Meta can deliver a webhook twice)."""
         try:

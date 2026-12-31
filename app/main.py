@@ -134,6 +134,13 @@ def create_app(settings: Settings | None = None, agent: Agent | None = None) -> 
         request.app.state.agent.brain.set_knowledge(knowledge)
         return {"ok": True, "courses": knowledge.course_ids}
 
+    @app.post("/admin/backfill-comments/{media_id}")
+    async def backfill_comments(media_id: str, request: Request, dry_run: bool = True,
+                                authorization: str | None = Header(None)):
+        """Answers keyword comments written before the keyword went live. dry_run=true only counts."""
+        _check_admin(authorization)
+        return await request.app.state.agent.backfill_comments(media_id, dry_run=dry_run)
+
     @app.post("/admin/resume/{user_id}")
     async def resume(user_id: str, request: Request, authorization: str | None = Header(None)):
         """Give a conversation back to the agent before the pause runs out."""
