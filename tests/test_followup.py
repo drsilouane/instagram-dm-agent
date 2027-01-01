@@ -164,10 +164,10 @@ def test_follow_up_request_ends_with_our_note():
 
 
 def test_one_last_chance_message_before_the_offer_ends():
-    agent, start = silent_chat(ad=True, start=at(29, 10))  # offer ends Dec 31
+    agent, start = silent_chat(ad=True, start=at(29, 10))  # offer now ends Jan 2
     agent.follow_up_hours = (2,)
     walk(agent, start, 60)
-    assert getattr(agent.brain, "last_calls", []) == [1]  # once only, on Dec 30 (1 day left)
+    assert getattr(agent.brain, "last_calls", []) == [2]  # once only, on Dec 31 (2 days left)
 
 
 def test_no_last_chance_when_the_offer_is_far():

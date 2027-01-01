@@ -24,7 +24,7 @@ message and set handoff to true. Add or edit lines freely.
 ## Medical English Mastery
 - What is it / what does it include / price: see courses.yaml (16 units, 30+ hours, 12-month
   access, certificate, Telegram community). Price: 6,000 DA instead of 12,000 DA
-  (50% off for everyone) until December 31, 2026 (limited places).
+  (50% off for everyone) until Saturday, January 2, 2027 (limited places; extended).
 - Suitable for beginners / without advanced English? Yes, it is designed to build skills progressively.
 - Only for medical students? No: doctors, dentists, pharmacists, nurses and other professionals too.
 - How long does it take? 30+ hours of content to follow at your own pace over 12 months of access.
@@ -48,12 +48,12 @@ message and set handoff to true. Add or edit lines freely.
 
 ## Dental English Mastery
 - Course for dentists? Yes: Dental English Mastery, 9 sections, 50 lessons, 12-month access,
-  4,950 DA instead of 9,900 DA (50% off) until December 31, 2026 (limited places).
+  4,950 DA instead of 9,900 DA (50% off) until Saturday, January 2, 2027 (limited places; extended).
 - Suitable for dental students and practicing dentists? Yes, both.
 
 ## Pharmaceutical English Essentials
 - Course for pharmacists? Yes: Pharmaceutical English Essentials, 4,450 DA instead of 8,900 DA (50% off)
-  until December 31, 2026 (limited places), for pharmacy students and
+  until Saturday, January 2, 2027 (limited places; extended), for pharmacy students and
   pharmacists. Detailed content not published: offer that the team sends the program.
 
 ## Algerian Sign Language for Healthcare Professionals (only if asked)

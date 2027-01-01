@@ -24,7 +24,7 @@ def test_real_knowledge_loads_with_the_academy_prices():
     assert set(offers) == {"medical_english_mastery", "dental_english_mastery", "pharmaceutical_english_essentials"}
     for course, offer in offers.items():  # each offer is really half of the regular price
         assert f"{prices[course] // 2:,} DA instead of {prices[course]:,} DA" in offer
-    assert {p["valid_until"] for p in k.promotions} == {date(2026, 12, 31)}
+    assert {p["valid_until"] for p in k.promotions} == {date(2027, 1, 2)}
     assert k.academy["registration_link"] == "https://siha-academy.com"
 
 
@@ -55,10 +55,10 @@ def test_agent_is_told_todays_date_so_promotions_can_end():
 
 def test_days_left_are_counted_for_the_agent():
     offers = load_knowledge("knowledge").promotions
-    assert "11 days left" in today_note(datetime(2026, 12, 20, 23, tzinfo=ALGIERS), offers)
-    assert "1 day left" in today_note(datetime(2026, 12, 30, tzinfo=ALGIERS), offers)
-    assert "LAST day" in today_note(datetime(2026, 12, 31, 12, tzinfo=ALGIERS), offers)
-    assert "left" not in today_note(datetime(2027, 1, 1, tzinfo=ALGIERS), offers)
+    assert "13 days left" in today_note(datetime(2026, 12, 20, 23, tzinfo=ALGIERS), offers)
+    assert "3 days left" in today_note(datetime(2026, 12, 30, tzinfo=ALGIERS), offers)
+    assert "LAST day" in today_note(datetime(2027, 1, 2, 12, tzinfo=ALGIERS), offers)
+    assert "left" not in today_note(datetime(2027, 1, 3, tzinfo=ALGIERS), offers)
 
 
 def test_registration_and_payment_details_are_exact():

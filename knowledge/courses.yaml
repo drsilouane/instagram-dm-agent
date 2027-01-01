@@ -220,15 +220,15 @@ courses:
 promotions:
   - course: medical_english_mastery
     offer: 6,000 DA instead of 12,000 DA (50% off)
-    valid_until: 2026-12-31   # last day, included
+    valid_until: 2027-01-02   # last day, included (extended)
     conditions: For everyone. Limited places at this price.
   - course: dental_english_mastery
     offer: 4,950 DA instead of 9,900 DA (50% off)
-    valid_until: 2026-12-31
+    valid_until: 2027-01-02
     conditions: For everyone. Limited places at this price.
   - course: pharmaceutical_english_essentials
     offer: 4,450 DA instead of 8,900 DA (50% off)
-    valid_until: 2026-12-31
+    valid_until: 2027-01-02
     conditions: For everyone. Limited places at this price.
 
 # Free activities the agent can suggest to people who are not ready to buy.
