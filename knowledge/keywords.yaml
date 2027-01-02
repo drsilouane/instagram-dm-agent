@@ -181,8 +181,8 @@ keywords:
   LINKEDIN:
     aliases: [لينكدين]
     any_case: true
-    # Ends Saturday 2 January 2027 at 6:00 PM (Algiers). Direct messages work now.
-    until: 2027-01-02T18:00:00
+    # Ends Saturday 2 January 2027 at 7:00 PM (Algiers). Direct messages work now.
+    until: 2027-01-02T19:00:00
     # Comments count only on the webinar post listed in media_ids. Direct messages work anywhere.
     comments: listed
     media_ids: ["4064366556078396812"]  # the "Beyond the Profile" post
